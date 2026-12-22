@@ -161,7 +161,7 @@ router.post('/test', async (req: AuthedRequest, res: Response, next: NextFunctio
     // what the automatic run would do: playbook first, then Confluence
     // the AI check, exactly as the automatic run would do it (only when it is switched on)
     let ai: { relevant: boolean; pageId: string | null; pageTitle: string | null; steps: string[]; reason: string } | { error: string } | null = null
-    if (!autoBook && cfAuto.length && cs.aiAssist && aiAssistAvailable()) {
+    if (canEdit(req) && !autoBook && cfAuto.length && cs.aiAssist && aiAssistAvailable()) { // viewers must not use up the daily AI quota
       const r = await aiCheckPages(t, cfAuto)
       ai = r.ok ? { ...r.verdict, pageTitle: cfAuto.find(x => x.id === r.verdict.pageId)?.title ?? null } : { error: r.error }
     }

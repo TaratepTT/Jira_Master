@@ -25,6 +25,7 @@ import orderStatusRouter from './routes/orderStatus.js'
 import systemRouter from './routes/system.js'
 import { startKeepAwake, startTokenReminder } from './lib/system.js'
 import { startBackupSchedule } from './lib/backup.js'
+import { realClientIp } from './lib/clientIp.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { requireAuth, requireRole } from './middleware/requireAuth.js'
 import { withUserJira } from './middleware/jiraUser.js'
@@ -36,6 +37,7 @@ const PORT = Number(process.env.PORT ?? 4000)
 // Render (and most hosts) sit behind a reverse proxy — needed so rate limiting
 // sees the real client IP instead of the proxy's.
 app.set('trust proxy', 1)
+app.use(realClientIp) // before the access log and the rate limits, which both use req.ip
 
 // ── Security & logging ────────────────────────────────────────
 app.use(helmet())

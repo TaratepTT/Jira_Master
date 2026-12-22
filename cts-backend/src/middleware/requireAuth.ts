@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
-import { verifyToken } from '../lib/auth.js'
+import { passwordVersion, verifyToken, type AuthPayload } from '../lib/auth.js'
 import { getUserCached, type Role } from '../lib/users.js'
 
 export interface AuthedRequest extends Request {
@@ -19,18 +19,22 @@ export async function requireAuth(req: AuthedRequest, res: Response, next: NextF
     return
   }
 
-  let userId: string
+  let claims: AuthPayload
   try {
-    userId = verifyToken(token).sub
+    claims = verifyToken(token)
   } catch {
     res.status(401).json({ message: 'Token ไม่ถูกต้องหรือหมดอายุ — กรุณา login ใหม่' })
     return
   }
 
   try {
-    const user = await getUserCached(userId)
+    const user = await getUserCached(claims.sub)
     if (!user || user.status !== 'active') {
       res.status(401).json({ message: 'บัญชีนี้ถูกระงับหรือไม่มีอยู่ในระบบ — กรุณา login ใหม่' })
+      return
+    }
+    if (passwordVersion(user.passwordHash) !== claims.pv) {
+      res.status(401).json({ message: 'รหัสผ่านถูกเปลี่ยนแล้ว — กรุณา login ใหม่' })
       return
     }
     req.user = { id: user.id, email: user.email, name: user.name, role: user.role as Role }

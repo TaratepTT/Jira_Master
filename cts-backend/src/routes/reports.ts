@@ -295,24 +295,24 @@ router.patch('/:id/tickets/:key', requireRole('editor', 'admin'), async (req: Re
     delete (input as { customFields?: unknown }).customFields
 
     // 1) Push changes to Jira first — this is the source of truth
-    const { ok, warnings, finalStatus, statusPath } = await pushTicketUpdateToJira(key, input, extraPayload)
+    const { ok, warnings, fieldsOk, finalStatus, statusPath } = await pushTicketUpdateToJira(key, input, extraPayload)
 
-    // 2) Update local DB regardless, so the Dashboard reflects the edit
-    //    immediately even if some Jira fields failed (warnings shown to user)
+    // 2) Keep only what Jira accepted, so the report never shows a value that Jira does not have
     const dbUpdate: Record<string, unknown> = {}
-    if (input.businessUnit !== undefined) dbUpdate.businessUnit = input.businessUnit
-    if (input.typeOfIssue  !== undefined) dbUpdate.typeOfIssue  = input.typeOfIssue
-    if (input.rootCause    !== undefined) dbUpdate.rootCause    = input.rootCause
-    if (input.resolution   !== undefined) dbUpdate.resolution   = input.resolution
-    if (input.deployDate   !== undefined) {
-      const dd = input.deployDate ? String(input.deployDate).trim() : ''
-      if (!dd) dbUpdate.deployDate = null
-      else if (/^\d{4}-\d{2}-\d{2}/.test(dd)) dbUpdate.deployDate = dd.slice(0, 10)
+    if (fieldsOk) {
+      if (input.businessUnit !== undefined) dbUpdate.businessUnit = input.businessUnit
+      if (input.typeOfIssue  !== undefined) dbUpdate.typeOfIssue  = input.typeOfIssue
+      if (input.rootCause    !== undefined) dbUpdate.rootCause    = input.rootCause
+      if (input.resolution   !== undefined) dbUpdate.resolution   = input.resolution
+      if (input.deployDate   !== undefined) {
+        const d = normalizeDeployDate(input.deployDate)
+        if (d !== undefined) dbUpdate.deployDate = d // undefined = not a date, was not sent
+      }
     }
     // Status: store what Jira REALLY ended on — if a queued move stopped midway, that is the intermediate status
     if (finalStatus) dbUpdate.status = finalStatus
     // "Type of System" is also stored locally (standaloneCategory, shown in the CSV export)
-    if (ok && extraChanges['Type of System'] !== undefined) dbUpdate.standaloneCategory = extraChanges['Type of System'].to || null
+    if (fieldsOk && extraChanges['Type of System'] !== undefined) dbUpdate.standaloneCategory = extraChanges['Type of System'].to || null
 
     const requested: Record<string, unknown> = { ...dbUpdate }
     const changes: Record<string, { from: string; to: string }> = diffFields(
@@ -323,7 +323,7 @@ router.patch('/:id/tickets/:key', requireRole('editor', 'admin'), async (req: Re
       requested,
     )
 
-    if (ok) Object.assign(changes, extraChanges) // dropdown fields are not stored locally — audit only
+    if (fieldsOk) Object.assign(changes, extraChanges) // dropdown fields are not stored locally — audit only
 
     const updated = await prisma.ticket.update({
       where: { id: ticket.id },
@@ -345,7 +345,8 @@ router.patch('/:id/tickets/:key', requireRole('editor', 'admin'), async (req: Re
     })
 
     res.json({
-      message: ok ? 'อัปเดตและ sync ไป Jira สำเร็จ' : 'อัปเดตบางส่วนสำเร็จ — มีคำเตือน',
+      message: ok ? 'อัปเดตและ sync ไป Jira สำเร็จ' : Object.keys(changes).length ? 'อัปเดตบางส่วนสำเร็จ — มีคำเตือน' : 'Jira ไม่รับการแก้ไขนี้ จึงยังไม่ได้บันทึก',
+      saved: ok || Object.keys(changes).length > 0,
       warnings,
       ...jiraIdentity(),
       ticket: {
@@ -629,7 +630,8 @@ router.get('/:id/tickets/:key/activity', async (req: Request, res: Response, nex
 router.post('/:id/tickets/:key/comment', requireRole('editor', 'admin'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id, key } = req.params
-    const { text } = req.body as { text?: string }
+    const { text, visibility } = req.body as { text?: string; visibility?: string }
+    const isPublic = visibility === 'public' // anything else stays internal
 
     if (!text || !text.trim()) {
       res.status(400).json({ message: 'กรุณากรอกข้อความ comment' })
@@ -643,11 +645,11 @@ router.post('/:id/tickets/:key/comment', requireRole('editor', 'admin'), async (
     }
 
     const actor = (req as AuthedRequest).user
-    await addJiraComment(key, text.trim(), actor?.name)
+    await addJiraComment(key, text.trim(), actor?.name, isPublic)
     await recordAudit(actor, {
       action: 'ticket.comment', reportId: id, ticketKey: key,
-      summary: `เพิ่ม comment ที่ ${key}`,
-      details: { text: clip(text.trim(), 500), ...jiraIdentity() },
+      summary: isPublic ? `ตอบลูกค้าที่ ${key} (ลูกค้าเห็น)` : `เพิ่ม comment ภายในที่ ${key}`,
+      details: { visibility: isPublic ? 'public' : 'internal', text: clip(text.trim(), 500), ...jiraIdentity() },
     })
 
     const comments = await fetchJiraComments(key)

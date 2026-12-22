@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 
 const DEFAULT_DEV_SECRET = 'change-this-secret-in-production'
@@ -14,8 +15,20 @@ const JWT_EXPIRES_IN = '7d'
 // The token only carries WHO the user is (their id). Role and status are always
 // read from the database, so an admin changing or disabling an account takes
 // effect immediately instead of when the token expires.
+//
+// `pv` is a fingerprint of the password it was issued for: once the password changes (by the user or an
+// admin reset), every token issued before stops working.
 export interface AuthPayload {
   sub: string
+  pv: string
+}
+
+export function passwordVersion(passwordHash: string): string {
+  return createHmac('sha256', JWT_SECRET).update(`pv:${passwordHash}`).digest('hex').slice(0, 16)
+}
+
+export function signTokenFor(user: { id: string; passwordHash: string }): string {
+  return signToken({ sub: user.id, pv: passwordVersion(user.passwordHash) })
 }
 
 export function signToken(payload: AuthPayload): string {
@@ -28,5 +41,7 @@ export function verifyToken(token: string): AuthPayload {
   if (!decoded || typeof decoded.sub !== 'string' || !decoded.sub) {
     throw new Error('invalid token payload')
   }
-  return { sub: decoded.sub }
+  // no pv = issued before v16: that person signs in once more
+  if (typeof decoded.pv !== 'string') throw new Error('invalid token payload')
+  return { sub: decoded.sub, pv: decoded.pv }
 }

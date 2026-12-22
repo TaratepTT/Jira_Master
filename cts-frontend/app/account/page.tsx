@@ -47,7 +47,7 @@ export default function AccountPage() {
     setSaving(true)
     try {
       await changePassword(current, next)
-      setSuccess('เปลี่ยนรหัสผ่านสำเร็จ')
+      setSuccess('เปลี่ยนรหัสผ่านสำเร็จ เครื่องอื่นที่ login ไว้ต้อง login ใหม่')
       setCurrent(''); setNext(''); setConfirm('')
     } catch (err: unknown) {
       setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'เปลี่ยนรหัสผ่านไม่สำเร็จ')

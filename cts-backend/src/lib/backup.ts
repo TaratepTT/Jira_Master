@@ -48,18 +48,21 @@ async function reportPayload(id: string): Promise<ReportPayload | null> {
 
 async function writeReport(p: ReportPayload): Promise<void> {
   const r = revive(p.report)
-  await prisma.report.create({
-    data: {
-      id: String(r.id), name: String(r.name), period: (r.period as string | null) ?? null, totalTickets: Number(r.totalTickets ?? p.tickets.length),
-      createdAt: r.createdAt as Date, refreshedAt: (r.refreshedAt as Date | null) ?? null,
-    },
-  })
-  if (p.tickets.length) {
-    await prisma.ticket.createMany({ data: p.tickets.map(t => { const x = revive(t); delete (x as { report?: unknown }).report; return x as never }) })
-  }
-  if (p.insights.length) {
-    await prisma.reportInsight.createMany({ data: p.insights.map(i => revive(i) as never) })
-  }
+  // all or nothing: a half-restored report would block trying again
+  await prisma.$transaction(async tx => {
+    await tx.report.create({
+      data: {
+        id: String(r.id), name: String(r.name), period: (r.period as string | null) ?? null, totalTickets: Number(r.totalTickets ?? p.tickets.length),
+        createdAt: r.createdAt as Date, refreshedAt: (r.refreshedAt as Date | null) ?? null,
+      },
+    })
+    if (p.tickets.length) {
+      await tx.ticket.createMany({ data: p.tickets.map(t => { const x = revive(t); delete (x as { report?: unknown }).report; return x as never }) })
+    }
+    if (p.insights.length) {
+      await tx.reportInsight.createMany({ data: p.insights.map(i => revive(i) as never) })
+    }
+  }, { maxWait: 10_000, timeout: 60_000 })
   invalidateKnownTickets()
 }
 

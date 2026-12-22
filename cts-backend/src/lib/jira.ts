@@ -1,5 +1,7 @@
 import axios, { type AxiosInstance } from 'axios'
 import { jiraAls, jiraMode } from './jiraContext.js'
+import { adfToText, textToAdf as toAdf } from './adf.js'
+import { describeError } from './safeError.js'
 
 const JIRA_BASE_URL = process.env.JIRA_BASE_URL ?? ''
 const JIRA_EMAIL    = process.env.JIRA_EMAIL ?? ''
@@ -62,17 +64,12 @@ export interface JiraIssue {
   escalation:    string
 }
 
-function extractAdf(v: unknown): string {
-  if (!v) return ''
-  if (typeof v === 'string') return v
-  try {
-    const doc = v as { content?: Array<{ content?: Array<{ text?: string }> }> }
-    return (doc.content ?? [])
-      .flatMap(b => b.content ?? [])
-      .map(n => n.text ?? '')
-      .join(' ')
-      .trim()
-  } catch { return '' }
+const extractAdf = adfToText
+
+// Keys can come from an uploaded file, and they become part of a Jira URL: only real issue keys may pass.
+function ik(key: string): string {
+  if (!/^[A-Z][A-Z0-9_]*-\d+$/i.test(key)) throw new Error(`"${key.slice(0, 40)}" ไม่ใช่เลข ticket ของ Jira`)
+  return encodeURIComponent(key)
 }
 
 function str(v: unknown): string {
@@ -247,7 +244,7 @@ async function fetchByJqlTolerant(keys: string[]): Promise<Record<string, unknow
 // ── The ticket's status in Jira right now ─────────────────────────
 export async function fetchLiveStatus(key: string): Promise<string | null> {
   try {
-    const { data } = await jc().get(`/issue/${key}`, { params: { fields: 'status' } })
+    const { data } = await jc().get(`/issue/${ik(key)}`, { params: { fields: 'status' } })
     return str((data as { fields?: { status?: unknown } })?.fields?.status) || null
   } catch {
     return null
@@ -283,30 +280,15 @@ export interface JiraUpdateInput {
   status?: string // target status NAME (e.g. "Closed") — resolved via transitions
 }
 
-// ── Build an Atlassian Document (ADF) from plain text ────────────
-// Root Cause / Resolution are rich-text custom fields in this Jira instance —
-// Jira rejects a plain string for them ("Operation value must be an Atlassian
-// Document"). An empty/blank string clears the field (Jira accepts `null` for
-// clearing an optional custom field; an empty ADF document is NOT accepted).
-function toAdf(text: string): unknown {
-  const trimmed = text.trim()
-  if (!trimmed) return null
-  return {
-    type: 'doc',
-    version: 1,
-    content: [{ type: 'paragraph', content: [{ type: 'text', text: trimmed }] }],
-  }
-}
-
 // ── Update plain/select fields on an issue (PUT /issue/{key}) ───
 async function updateJiraFields(key: string, fields: Record<string, unknown>): Promise<void> {
   if (Object.keys(fields).length === 0) return
   try {
-    await jc().put(`/issue/${key}`, { fields })
+    await jc().put(`/issue/${ik(key)}`, { fields })
   } catch (err: unknown) {
     const e = err as { response?: { status?: number; data?: unknown } }
     console.error(`[jira] PUT /issue/${key} failed — status ${e?.response?.status}`, JSON.stringify(e?.response?.data))
-    throw new Error(`อัปเดต Jira ไม่สำเร็จ (${key}): ${JSON.stringify(e?.response?.data ?? err)}`)
+    throw new Error(`อัปเดต Jira ไม่สำเร็จ (${key}): ${e?.response?.data ? JSON.stringify(e.response.data) : describeError(err)}`)
   }
 }
 
@@ -328,7 +310,7 @@ interface JiraTransition {
 }
 
 async function getTransitions(key: string): Promise<JiraTransition[]> {
-  const { data } = await jc().get(`/issue/${key}/transitions`, { params: { expand: 'transitions.fields' } })
+  const { data } = await jc().get(`/issue/${ik(key)}/transitions`, { params: { expand: 'transitions.fields' } })
   return (data.transitions ?? []) as JiraTransition[]
 }
 
@@ -477,7 +459,7 @@ function isEchoable(id: string, f: JiraTransitionField): boolean {
 async function fetchCurrentFieldValues(key: string, ids: string[]): Promise<Record<string, unknown>> {
   if (!ids.length) return {}
   try {
-    const { data } = await jc().get(`/issue/${key}`, { params: { fields: ids.join(',') } })
+    const { data } = await jc().get(`/issue/${ik(key)}`, { params: { fields: ids.join(',') } })
     return (data?.fields ?? {}) as Record<string, unknown>
   } catch (err) {
     console.error(`[jira] could not read current field values of ${key}:`, err instanceof Error ? err.message : err)
@@ -566,7 +548,7 @@ async function transitionIssueToStatus(
   }
 
   const post = (fields: Record<string, unknown>) =>
-    jc().post(`/issue/${key}/transitions`, {
+    jc().post(`/issue/${ik(key)}/transitions`, {
       transition: { id: match.id },
       ...(Object.keys(fields).length ? { fields } : {}),
     })
@@ -647,7 +629,7 @@ interface RawOption { id?: unknown; value?: unknown; name?: unknown; children?: 
 const optLabel = (o: RawOption | null | undefined): string => String(o?.value ?? o?.name ?? '')
 
 export async function fetchExtraFields(key: string): Promise<ExtraFieldMeta[]> {
-  const { data } = await jc().get(`/issue/${key}/editmeta`)
+  const { data } = await jc().get(`/issue/${ik(key)}/editmeta`)
   const raw = (data?.fields ?? {}) as Record<string, {
     name?: string; required?: boolean
     schema?: { type?: string; items?: string; custom?: string }
@@ -835,8 +817,9 @@ export async function pushTicketUpdateToJira(
   key: string,
   input: JiraUpdateInput,
   extraFields?: Record<string, unknown>, // already validated by prepareExtraFieldUpdate() — never taken from the request body
-): Promise<{ ok: boolean; warnings: string[]; finalStatus?: string; statusPath?: string[] }> {
+): Promise<{ ok: boolean; warnings: string[]; fieldsOk: boolean; finalStatus?: string; statusPath?: string[] }> {
   const warnings: string[] = []
+  let fieldsOk = true // Jira takes all the fields of one update or none of them
   let finalStatus: string | undefined
   let statusPath: string[] | undefined
 
@@ -870,19 +853,24 @@ export async function pushTicketUpdateToJira(
     try {
       await updateJiraFields(key, fields)
     } catch (err) {
+      fieldsOk = false
       warnings.push(err instanceof Error ? err.message : 'อัปเดตข้อมูลบางส่วนไม่สำเร็จ')
     }
   }
 
   // 2) Status — requires a workflow transition, handled separately
   if (input.status) {
-    const result = await moveToStatus(key, input.status, input.transitionResolution)
+    // the fields above may already be saved in Jira, so a failure here must not throw them away
+    const result = await moveToStatus(key, input.status, input.transitionResolution).catch(err => {
+      console.error(`[jira] status change of ${key} failed:`, describeError(err))
+      return { ok: false, message: 'เปลี่ยนสถานะไม่สำเร็จ ลองใหม่อีกครั้ง', finalStatus: undefined, path: [] as string[] }
+    })
     if (!result.ok && result.message) warnings.push(result.message)
     finalStatus = result.finalStatus // set whenever at least one move succeeded (even if the queue stopped midway)
     statusPath = result.path
   }
 
-  return { ok: warnings.length === 0, warnings, finalStatus, statusPath }
+  return { ok: warnings.length === 0, warnings, fieldsOk, finalStatus, statusPath }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -891,6 +879,8 @@ export async function pushTicketUpdateToJira(
 
 export interface JiraComment {
   id: string
+  /** Jira Service Management: true = customers see it, false = internal, null = Jira did not say */
+  public: boolean | null
   author: string
   body: string
   created: string
@@ -903,36 +893,24 @@ export interface JiraChangelogEntry {
   changes: Array<{ field: string; from: string; to: string }>
 }
 
-function adfToPlainText(v: unknown): string {
-  if (!v) return ''
-  if (typeof v === 'string') return v
-  try {
-    const doc = v as { content?: Array<{ content?: Array<{ text?: string }> }> }
-    return (doc.content ?? [])
-      .flatMap(b => b.content ?? [])
-      .map(n => n.text ?? '')
-      .join(' ')
-      .trim()
-  } catch { return '' }
-}
-
 // ── Fetch comments for a ticket ──────────────────────────────────
 export async function fetchJiraComments(key: string): Promise<JiraComment[]> {
-  const { data } = await jc().get(`/issue/${key}/comment`, {
+  const { data } = await jc().get(`/issue/${ik(key)}/comment`, {
     params: { orderBy: '-created', maxResults: 50 },
   })
   const comments = (data.comments ?? []) as Array<Record<string, unknown>>
   return comments.map(c => ({
     id:      String(c.id ?? ''),
+    public:  typeof c.jsdPublic === 'boolean' ? c.jsdPublic : null,
     author:  String((c.author as { displayName?: string })?.displayName ?? 'Unknown'),
-    body:    adfToPlainText(c.body),
+    body:    adfToText(c.body),
     created: String(c.created ?? ''),
   }))
 }
 
 // ── Fetch changelog (status/field change history) for a ticket ──
 export async function fetchJiraChangelog(key: string): Promise<JiraChangelogEntry[]> {
-  const { data } = await jc().get(`/issue/${key}`, {
+  const { data } = await jc().get(`/issue/${ik(key)}`, {
     params: { expand: 'changelog' },
   })
   const histories = (data.changelog?.histories ?? []) as Array<Record<string, unknown>>
@@ -953,7 +931,9 @@ export async function fetchJiraChangelog(key: string): Promise<JiraChangelogEntr
 // Every write goes through ONE Jira API token, so Jira would show all comments as the
 // token owner. `author` (the Dashboard user who pressed the button) is appended as a
 // signature line so the real person is visible in Jira.
-export async function addJiraComment(key: string, text: string, author?: string): Promise<void> {
+// Internal unless `isPublic`: without the sd.public.comment property Jira Service Management shows a
+// comment to the customer, so it is always sent.
+export async function addJiraComment(key: string, text: string, author?: string, isPublic = false): Promise<void> {
   const paragraphs: unknown[] = text
     .split(/\r?\n/)
     .map(line => ({
@@ -970,8 +950,9 @@ export async function addJiraComment(key: string, text: string, author?: string)
     })
   }
 
-  await jc().post(`/issue/${key}/comment`, {
+  await jc().post(`/issue/${ik(key)}/comment`, {
     body: { type: 'doc', version: 1, content: paragraphs },
+    properties: [{ key: 'sd.public.comment', value: { internal: !isPublic } }],
   })
 }
 
@@ -992,7 +973,7 @@ export interface JiraAttachment {
 
 // ── List attachment metadata for a ticket ────────────────────────
 export async function fetchJiraAttachments(key: string): Promise<JiraAttachment[]> {
-  const { data } = await jc().get(`/issue/${key}`, {
+  const { data } = await jc().get(`/issue/${ik(key)}`, {
     params: { fields: 'attachment' },
   })
   const attachments = (data.fields?.attachment ?? []) as Array<Record<string, unknown>>
@@ -1071,12 +1052,20 @@ export async function fetchTicketForPlaybook(key: string): Promise<PlaybookTicke
 
 /** Keys of tickets created in the last `hours` hours (for the sweeper that catches missed webhooks) */
 export async function recentTicketKeys(jqlProject: string, hours: number): Promise<string[]> {
-  const { data } = await jc().post('/search/jql', {
-    jql: `project = ${jqlProject} AND created >= -${Math.max(1, Math.round(hours * 60))}m ORDER BY created DESC`,
-    maxResults: 100,
-    fields: ['summary'],
-  })
-  return ((data as { issues?: Array<{ key: string }> }).issues ?? []).map(i => i.key)
+  const keys: string[] = []
+  let nextPageToken: string | undefined
+  do {
+    const { data } = await jc().post('/search/jql', {
+      jql: `project = ${jqlProject} AND created >= -${Math.max(1, Math.round(hours * 60))}m ORDER BY created DESC`,
+      maxResults: 100,
+      fields: ['summary'],
+      ...(nextPageToken ? { nextPageToken } : {}),
+    })
+    const d = data as { issues?: Array<{ key: string }>; nextPageToken?: string }
+    keys.push(...(d.issues ?? []).map(i => i.key))
+    nextPageToken = d.nextPageToken
+  } while (nextPageToken && keys.length < 1000)
+  return keys
 }
 
 // Jira Service Management: the "sd.public.comment" property with internal=true makes the comment

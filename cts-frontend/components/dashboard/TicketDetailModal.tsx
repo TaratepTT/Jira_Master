@@ -192,6 +192,7 @@ export default function TicketDetailModal({
       if (result.warnings.length > 0) setWarnings(result.warnings)
       if (result.jiraNotice) setWarnings(w => [...w, result.jiraNotice!])
       if (Object.keys(customChanged).length > 0) loadExtra() // refresh "current" values from Jira
+      if (result.saved === false) return // Jira took nothing: stay in the form with the reason shown
       setEditing(false)
       if (result.jiraAs === 'user' && result.jiraUser) setSavedNote(`บันทึกลง Jira ในชื่อ ${result.jiraUser} แล้ว`)
       else setSavedNote('บันทึกลง Jira แล้ว')

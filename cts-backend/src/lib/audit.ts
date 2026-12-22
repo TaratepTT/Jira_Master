@@ -47,6 +47,27 @@ export async function recordAudit(actor: AuditActor | undefined, entries: AuditE
   }
 }
 
+// For actions that must not happen without a record: startAudit THROWS when the row cannot be written, so the
+// caller can stop before acting; finishAudit then fills in the outcome.
+export async function startAudit(actor: AuditActor | undefined, e: AuditEntry): Promise<string> {
+  const row = await prisma.auditLog.create({
+    data: {
+      userId: actor?.id ?? null, userName: actor?.name ?? 'ระบบ', userEmail: actor?.email ?? '', userRole: actor?.role ?? '',
+      action: e.action, reportId: e.reportId ?? null, ticketKey: e.ticketKey ?? null,
+      summary: clip(e.summary, 300), details: (e.details ?? undefined) as object | undefined, success: e.success ?? true,
+    },
+    select: { id: true },
+  })
+  return row.id
+}
+export async function finishAudit(id: string, e: Pick<AuditEntry, 'summary' | 'details' | 'success'>): Promise<void> {
+  try {
+    await prisma.auditLog.update({ where: { id }, data: { summary: clip(e.summary, 300), details: (e.details ?? undefined) as object | undefined, success: e.success ?? true } })
+  } catch (err) {
+    console.error('[audit] could not record the outcome of', id, err instanceof Error ? err.message : err)
+  }
+}
+
 // Field-level diff used by single + bulk edits: only fields that really changed.
 export function diffFields(
   before: Record<string, unknown>,

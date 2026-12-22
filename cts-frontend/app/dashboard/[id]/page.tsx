@@ -951,10 +951,10 @@ export default function DashboardPage() {
                           : (t.typeOfIssue || empty)}</td>
                         <td className="overflow-hidden whitespace-normal break-words px-3 py-2 text-muted">{inlineEdit
                           ? <InlineCell value={t.rootCause || ''} label={`Root Cause ของ ${t.key}`} status={cellStatus[`${t.key}:rootCause`]} onSave={v => saveCell(t.key, 'rootCause', v)} multiline />
-                          : (t.rootCause || empty)}</td>
+                          : (t.rootCause ? <span className="whitespace-pre-line">{t.rootCause}</span> : empty)}</td>
                         <td className="overflow-hidden whitespace-normal break-words px-3 py-2 text-muted">{inlineEdit
                           ? <InlineCell value={t.resolution || ''} label={`Resolution ของ ${t.key}`} status={cellStatus[`${t.key}:resolution`]} onSave={v => saveCell(t.key, 'resolution', v)} multiline />
-                          : (t.resolution || empty)}</td>
+                          : (t.resolution ? <span className="whitespace-pre-line">{t.resolution}</span> : empty)}</td>
                         <td className="overflow-hidden whitespace-nowrap px-3 py-2 num">{t.deployDate ? formatDate(t.deployDate) : empty}</td>
                         <td className="px-3 py-2 text-center" onClick={e => e.stopPropagation()}>
                           <input

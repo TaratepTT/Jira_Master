@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import {
   getTicketActivity, addTicketComment, getTicketAttachments, downloadTicketAttachment,
   fetchAttachmentBlobUrl, fetchAttachmentText,
-  type TicketComment, type TicketChangelogEntry, type TicketAttachment,
+  type CommentVisibility, type TicketComment, type TicketChangelogEntry, type TicketAttachment,
 } from '@/lib/api'
 import { useAuth } from '@/components/auth/AuthContext'
+import { useDialog } from '@/components/ui/Dialog'
 
 // ── Ticket Activity Panel (Comments + Changelog + Files) ────────
 function formatActivityDate(iso: string): string {
@@ -48,6 +49,9 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
   const { canEdit } = useAuth()
   const [tab, setTab] = useState<'comments' | 'changelog' | 'attachments'>('comments')
   const [newComment, setNewComment] = useState('')
+  const [visibility, setVisibility] = useState<CommentVisibility>('internal')
+  const [postError, setPostError] = useState('')
+  const { confirm } = useDialog()
   const [posting, setPosting] = useState(false)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
   // ── Preview state ─────────────────────────────────────────────
@@ -83,14 +87,22 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
   }, [])
 
   const handlePostComment = async () => {
-    if (!newComment.trim()) return
+    const text = newComment.trim()
+    if (!text || posting) return
+    if (visibility === 'public' && !(await confirm({
+      title: 'ส่งข้อความนี้ให้ลูกค้า?', message: `ลูกค้าของ ${ticketKey} จะเห็นข้อความนี้ใน Jira ทันที`,
+      detail: <span className="whitespace-pre-wrap break-words">{text.length > 300 ? `${text.slice(0, 300)}…` : text}</span>,
+      confirmLabel: 'ส่งให้ลูกค้า', tone: 'danger', // danger = focus starts on ยกเลิก
+    }))) return
     setPosting(true)
+    setPostError('')
     try {
-      const result = await addTicketComment(reportId, ticketKey, newComment.trim())
+      const result = await addTicketComment(reportId, ticketKey, text, visibility)
       setComments(result.comments)
       setNewComment('')
-    } catch {
-      setError('เพิ่ม comment ไม่สำเร็จ')
+      setVisibility('internal') // every new message starts as internal again
+    } catch (e: unknown) {
+      setPostError((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'ส่ง comment ไม่สำเร็จ ข้อความยังอยู่ ลองส่งใหม่ได้')
     } finally {
       setPosting(false)
     }
@@ -273,7 +285,10 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
             comments.map(c => (
               <div key={c.id} className="rounded-lg bg-sunken p-2.5">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium text-ink">{c.author}</span>
+                  <span className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink">{c.author}
+                    {c.public === true && <span className="chip border-transparent bg-attention-soft text-attention">ลูกค้าเห็น</span>}
+                    {c.public === false && <span className="chip border-transparent bg-surface text-muted">ภายใน</span>}
+                  </span>
                   <span className="text-[11px] text-faint">{formatActivityDate(c.created)}</span>
                 </div>
                 <p className="text-xs text-muted whitespace-pre-wrap">{c.body}</p>
@@ -346,13 +361,29 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
       </div>
 
       {tab === 'comments' && canEdit && (
-        <div className="border-t border-line p-2 flex items-center gap-2">
+        <div className={`border-t p-2 ${visibility === 'public' ? 'border-attention bg-attention-soft' : 'border-line'}`}>
+          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div role="radiogroup" aria-label="ใครเห็น comment นี้" className="flex overflow-hidden rounded-md border border-line-strong text-[12px] font-medium">
+              {([['internal', 'ภายใน'], ['public', 'ตอบลูกค้า']] as const).map(([v, label]) => (
+                <button key={v} type="button" role="radio" aria-checked={visibility === v} disabled={posting} onClick={() => setVisibility(v)}
+                  className={`px-2.5 py-1 transition-colors ${visibility === v ? (v === 'public' ? 'bg-attention text-surface' : 'bg-sunken text-ink') : 'bg-surface text-muted hover:text-ink'}`}>{label}</button>
+              ))}
+            </div>
+            <span className={`text-[12px] ${visibility === 'public' ? 'font-medium text-attention' : 'text-muted'}`}>{visibility === 'public' ? 'ลูกค้าจะเห็นข้อความนี้' : 'เห็นเฉพาะทีม ลูกค้าไม่เห็น'}</span>
+          </div>
+          {postError && <p role="alert" className="mb-2 text-xs text-danger">{postError}</p>}
+          <div className="flex items-center gap-2">
           <input
             type="text"
+            aria-label="ข้อความ comment"
             value={newComment}
             onChange={e => setNewComment(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handlePostComment()}
-            placeholder="เพิ่ม comment..."
+            onKeyDown={e => {
+              if (e.key !== 'Enter' || e.repeat || e.nativeEvent.isComposing) return
+              e.preventDefault() // otherwise this same key press also presses the button of the confirm dialog
+              void handlePostComment()
+            }}
+            placeholder={visibility === 'public' ? 'พิมพ์ข้อความถึงลูกค้า' : 'พิมพ์ข้อความภายในทีม'}
             disabled={posting}
             className="flex-1 rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
           />
@@ -362,8 +393,9 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
             aria-busy={posting}
             className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent-strong disabled:opacity-40 transition-colors"
           >
-            {posting ? 'กำลังส่ง' : 'ส่ง'}
+            {posting ? 'กำลังส่ง' : visibility === 'public' ? 'ส่งให้ลูกค้า' : 'ส่ง'}
           </button>
+          </div>
         </div>
       )}
     </div>

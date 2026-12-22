@@ -1,6 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from 'express'
 import { randomUUID } from 'node:crypto'
-import { recordAudit } from '../lib/audit.js'
+import { finishAudit, startAudit } from '../lib/audit.js'
+import { clientIp } from '../lib/clientIp.js'
 import type { AuthedRequest } from '../middleware/requireAuth.js'
 
 // ══════════════════════════════════════════════════════════════
@@ -42,8 +43,6 @@ export function buildPayload(body: Record<string, unknown>) {
   }
 }
 
-const clientIp = (req: Request) => (req.ip || req.socket.remoteAddress || '').replace(/^::ffff:/, '')
-
 router.post('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { errors, payload } = buildPayload(req.body ?? {})
@@ -51,6 +50,21 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     const user = (req as AuthedRequest).user
     const ip = clientIp(req)
     const requestId = randomUUID()
+    const it = payload.items
+    const what = `messageId ${payload.messageId}, job ${it.jobNoSuccess[0]}, order ${it.orderNoSuccess[0].orderNo}, shipment ${it.shipmentNoSuccess[0].shipmentNo} จาก IP ${ip}`
+    const base = { ip, userAgent: String(req.get('user-agent') ?? '').slice(0, 300), requestId, url: URL_() }
+    const sent = `ส่ง:\n${JSON.stringify(payload, null, 2)}`
+    // The log comes first: nothing is sent unless who / where / what is already recorded.
+    let auditId: string
+    try {
+      auditId = await startAudit(user, {
+        action: 'order.status.send', success: false, summary: `เริ่มส่งอัปเดตสถานะ order: ${what}`,
+        details: { ...base, text: `${sent}\n\nยังไม่ทราบผล (ระบบหยุดก่อนได้คำตอบ ให้ตรวจที่ปลายทาง)` },
+      })
+    } catch (e) {
+      console.error('[order-status] could not write the audit log, nothing was sent:', (e as Error)?.message)
+      res.status(503).json({ message: 'บันทึกประวัติการใช้งานไม่ได้ จึงยังไม่ได้ส่งข้อมูล ลองใหม่อีกครั้ง' }); return
+    }
     const started = Date.now()
     let status = 0, body = '', error = ''
     try {
@@ -62,12 +76,10 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     }
     const ok = !error && status >= 200 && status < 300
     const ms = Date.now() - started
-    const it = payload.items
-    await recordAudit(user, {
-      action: 'order.status.send',
-      summary: `${ok ? 'ส่ง' : 'ส่งไม่สำเร็จ'} อัปเดตสถานะ order: messageId ${payload.messageId}, job ${it.jobNoSuccess[0]}, order ${it.orderNoSuccess[0].orderNo}, shipment ${it.shipmentNoSuccess[0].shipmentNo} จาก IP ${ip}${status ? ` · HTTP ${status}` : ''}`,
+    await finishAudit(auditId, {
+      summary: `${ok ? 'ส่ง' : 'ส่งไม่สำเร็จ'} อัปเดตสถานะ order: ${what}${status ? ` · HTTP ${status}` : ''}`,
       success: ok,
-      details: { ip, userAgent: String(req.get('user-agent') ?? '').slice(0, 300), requestId, url: URL_(), status, ms, error: error || undefined, text: `ส่ง:\n${JSON.stringify(payload, null, 2)}\n\nตอบกลับ (HTTP ${status || '-'}):\n${body || error}` },
+      details: { ...base, status, ms, error: error || undefined, text: `${sent}\n\nตอบกลับ (HTTP ${status || '-'}):\n${body || error}` },
     })
     res.status(ok ? 200 : 502).json({ ok, status, ms, response: body, error: error || undefined, ip, requestId })
   } catch (err) { next(err) }

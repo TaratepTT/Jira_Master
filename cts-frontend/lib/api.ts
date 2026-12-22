@@ -112,6 +112,8 @@ export async function updateTicket(reportId: string, key: string, input: TicketU
   const { data } = await api.patch(`/api/reports/${reportId}/tickets/${key}`, input)
   return data as JiraIdentity & {
     message: string
+    /** false = Jira rejected everything, nothing was saved */
+    saved?: boolean
     warnings: string[]
     ticket: {
       key: string
@@ -327,6 +329,8 @@ export async function getAuditLog(params: { page?: number; action?: string; q?: 
 // ── Ticket activity: comments + changelog ─────────────────────
 export interface TicketComment {
   id: string
+  /** true = customers see it, false = internal, null = Jira did not say */
+  public: boolean | null
   author: string
   body: string
   created: string
@@ -344,8 +348,9 @@ export async function getTicketActivity(reportId: string, key: string) {
   return data as { comments: TicketComment[]; changelog: TicketChangelogEntry[] }
 }
 
-export async function addTicketComment(reportId: string, key: string, text: string) {
-  const { data } = await api.post(`/api/reports/${reportId}/tickets/${key}/comment`, { text })
+export type CommentVisibility = 'internal' | 'public'
+export async function addTicketComment(reportId: string, key: string, text: string, visibility: CommentVisibility = 'internal') {
+  const { data } = await api.post(`/api/reports/${reportId}/tickets/${key}/comment`, { text, visibility })
   return data as { message: string; comments: TicketComment[] }
 }
 
@@ -436,7 +441,9 @@ export async function updateUser(
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  await api.post('/api/auth/change-password', { currentPassword, newPassword })
+  const { data } = await api.post<{ token?: string }>('/api/auth/change-password', { currentPassword, newPassword })
+  // tokens issued for the old password stop working; stay signed in here with the new one
+  if (data.token) localStorage.setItem(TOKEN_KEY, data.token)
 }
 
 // ── AI: recurring root-cause summary ──────────────────────────

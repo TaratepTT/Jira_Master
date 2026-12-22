@@ -40,7 +40,8 @@ router.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
       'Resolved':                   t.resolvedAt ? t.resolvedAt.toISOString() : '',
     }))
 
-    const csv = Papa.unparse(rows)
+    // ticket text comes from customers: a cell starting with = + - @ must not run as a formula in Excel
+    const csv = Papa.unparse(rows, { escapeFormulae: true })
     const filename = `${report.name.replace(/[^a-zA-Z0-9ก-๙ ]/g, '_')}.csv`
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')

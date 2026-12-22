@@ -327,6 +327,8 @@ export async function processTicket(key: string, trigger: 'watch' | 'webhook' | 
       }
     }
     if (sentBefore) return await record({ key, decision: 'already_sent', detail: 'ticket นี้ได้คู่มือไปแล้ว', candidates }, ticket)
+    // Confluence was down, so "nothing fits" is not a real answer yet: record an error and the watcher retries
+    if (cfError && mode === 'auto' && cs.autoSend) return await record({ key, decision: 'error', detail: `${cfError} จะลองใหม่อัตโนมัติ`, candidates }, ticket)
     if (bookOk || goodPages.length) {
       const what = bookOk ? `คู่มือ "${best!.playbook.title}"` : `หน้า "${goodPages[0].title}"`
       return await record({ key, decision: 'suggested', detail: `${what} ตรงพอ${mode === 'check' ? '' : ' แต่ยังไม่ได้เปิดส่งอัตโนมัติ'}`, candidates }, ticket)

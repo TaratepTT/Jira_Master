@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express'
 import bcrypt from 'bcryptjs'
-import { signToken, verifyToken } from '../lib/auth.js'
+import { passwordVersion, signTokenFor, verifyToken } from '../lib/auth.js'
 import { requireAuth, type AuthedRequest } from '../middleware/requireAuth.js'
 import {
   BCRYPT_COST, DUMMY_HASH, allowedDomainsForMessage, ensureBootstrapAdmin, getBootstrap,
@@ -84,7 +84,7 @@ router.post('/login', async (req: Request, res: Response, next: NextFunction) =>
       .then(() => invalidateUser(user!.id))
       .catch(() => { /* best effort */ })
 
-    res.json({ token: signToken({ sub: user.id }), user: toPublicUser(user) })
+    res.json({ token: signTokenFor(user), user: toPublicUser(user) })
   } catch (err) {
     next(err)
   }
@@ -98,9 +98,9 @@ router.get('/verify', async (req: Request, res: Response) => {
   if (!token) { res.status(401).json({ valid: false }); return }
 
   try {
-    const { sub } = verifyToken(token)
+    const { sub, pv } = verifyToken(token)
     const user = await getUserCached(sub)
-    if (!user || user.status !== 'active') { res.status(401).json({ valid: false }); return }
+    if (!user || user.status !== 'active' || passwordVersion(user.passwordHash) !== pv) { res.status(401).json({ valid: false }); return }
     res.json({ valid: true, user: toPublicUser(user) })
   } catch {
     res.status(401).json({ valid: false })
@@ -122,12 +122,13 @@ router.post('/change-password', requireAuth, async (req: AuthedRequest, res: Res
       res.status(400).json({ message: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' }); return
     }
 
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: user.id },
       data: { passwordHash: await bcrypt.hash(newPassword as string, BCRYPT_COST) },
     })
     invalidateUser(user.id)
-    res.json({ message: 'เปลี่ยนรหัสผ่านสำเร็จ' })
+    // other devices are signed out; this one continues with a new token
+    res.json({ message: 'เปลี่ยนรหัสผ่านสำเร็จ', token: signTokenFor(updated) })
   } catch (err) {
     next(err)
   }
