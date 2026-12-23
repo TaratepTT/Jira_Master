@@ -12,7 +12,11 @@
     "@fontsource-variable/anuphan": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/ibm-plex-sans-thai-looped": "^5.3.1",
+    "@radix-ui/react-select": "^2.5.1",
     "axios": "^1.7.2",
+    "motion": "^15.0.3",
     "next": "14.2.5",
     "react": "^18",
     "react-dom": "^18"

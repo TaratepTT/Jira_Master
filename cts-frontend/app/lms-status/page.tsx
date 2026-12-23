@@ -1,19 +1,24 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import AppShell, { PageHeader } from '@/components/layout/AppShell'
+import '@fontsource/chakra-petch/600.css'
+import '@fontsource/ibm-plex-sans-thai-looped/400.css'
+import '@fontsource/ibm-plex-sans-thai-looped/600.css'
+import './control-room.css'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import AppShell from '@/components/layout/AppShell'
 import { useAuth } from '@/components/auth/AuthContext'
 import { useDialog } from '@/components/ui/Dialog'
 import { useToast } from '@/components/ui/Toast'
+import BuSelect from '@/components/lms/BuSelect'
+import ProgressRail, { type RailMode } from '@/components/lms/ProgressRail'
+import TrackMap from '@/components/lms/TrackMap'
+import { STATE_LABEL, type Item, type Row } from '@/components/lms/types'
 import { downloadLmsTemplate, getLmsConfig, parseLmsFile, sendLmsStatus, type LmsBu, type LmsCourse, type LmsImportRow } from '@/lib/api'
 
-// อัปเดตผลอบรม LMS: 1) token + date + file  2) check every row  3) send one by one, with the result of each.
+// อัปเดตผลอบรม LMS, one page: token + date + file, the map, the progress line, and the list with each result.
 // The VMP token lives in this component's state only: a refresh clears it.
 
-type Step = 'input' | 'check' | 'send'
-type ItemState = 'wait' | 'sending' | 'ok' | 'fail' | 'unknown'
-interface Row extends LmsImportRow { id: number }
-interface Item { id: string; refId: string; bu: string; course: LmsCourse; state: ItemState; note: string }
 type Pause = 'token' | 'user' | 'fails' | null
 
 const errMsg = (e: unknown, fallback: string) => (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? fallback
@@ -24,6 +29,7 @@ const cleanToken = (t: string) => t.trim().replace(/^bearer\s+/i, '')
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '')
 const REF_ID = /^[A-Za-z0-9_-]{1,40}$/
 const MAX_FAILS = 3 // the same failure in a row usually means the target is down: stop and ask
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 function tokenExp(token: string): number | null | undefined { // undefined = not a JWT, null = no expiry in it
   const p = cleanToken(token).split('.')
@@ -31,38 +37,39 @@ function tokenExp(token: string): number | null | undefined { // undefined = not
   try { const exp = JSON.parse(atob(p[1].replace(/-/g, '+').replace(/_/g, '/'))).exp; return typeof exp === 'number' ? exp * 1000 : null } catch { return undefined }
 }
 
-const STATE: Record<ItemState, { label: string; cls: string }> = {
-  wait: { label: 'รอส่ง', cls: 'bg-sunken text-muted' },
-  sending: { label: 'กำลังส่ง', cls: 'bg-accent-soft text-accent' },
-  ok: { label: 'สำเร็จ', cls: 'bg-ok-soft text-ok' },
-  fail: { label: 'ไม่สำเร็จ', cls: 'bg-danger-soft text-danger' },
-  unknown: { label: 'ไม่ทราบผล', cls: 'bg-attention-soft text-attention' },
-}
-const Badge = ({ cls, children }: { cls: string; children: React.ReactNode }) => <span className={`inline-block rounded px-1.5 py-0.5 text-[12px] font-medium leading-tight ${cls}`}>{children}</span>
+interface Checked { r: Row; send: LmsCourse[]; msg: string; need: boolean }
 
-const CourseName = ({ c }: { c: LmsCourse }) => (
-  <span className="block min-w-0 leading-snug"><span className="block text-ink">{c.title}</span><span className="block text-[12px] text-muted">ID {c.id}, รหัส {c.code}</span></span>
-)
-
-function TokenField({ id, label, value, onChange, now }: { id: string; label: string; value: string; onChange: (v: string) => void; now: number }) {
-  const exp = tokenExp(value)
-  const left = typeof exp === 'number' ? Math.floor((exp - now) / 1000) : null
-  const msg = !value.trim() ? null
-    : exp === undefined ? { t: 'token ไม่ถูกรูปแบบ', c: 'text-danger' }
-    : left === null ? { t: 'อ่านเวลาหมดอายุไม่ได้', c: 'text-muted' }
-    : left <= 0 ? { t: 'token หมดอายุแล้ว', c: 'text-danger' }
-    : { t: `ใช้ได้อีก ${Math.floor(left / 60)} นาที ${left % 60} วินาที`, c: left < 120 ? 'text-attention' : 'text-ok' }
+// memo: with 500 riders only the row being sent may re-render
+const RiderRow = memo(function RiderRow({ v, items, bus, order, locked, running, onBu, onRemove, onRetry }: {
+  v: Checked; items: Item[]; bus: LmsBu[]; order: number; locked: boolean; running: boolean
+  onBu: (id: number, bu: string) => void; onRemove: (id: number) => void; onRetry: (id: number) => void
+}) {
+  const { r } = v
+  const bad = items.some(i => i.state === 'fail' || i.state === 'unknown')
+  const name = r.refId || `แถว ${r.row}`
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-ink">{label}</label>
-      <input id={id} type="password" className="field font-mono" value={value} onChange={e => onChange(e.target.value)} placeholder="วาง token ของ VMP" autoComplete="new-password" spellCheck={false} data-1p-ignore data-lpignore="true" />
-      <div className="mt-1 flex flex-wrap justify-between gap-x-3 text-[12.5px]">
-        <span className={`num ${msg?.c ?? 'text-muted'}`}>{msg?.t ?? 'ยังไม่ได้วาง token'}</span>
-        <span className="text-muted">ไม่บันทึกไว้ หายเมื่อรีเฟรชหน้า</span>
+    <div role="listitem" className={`cr-row${items.some(i => i.state === 'sending') ? ' now' : ''}${order < 25 ? ' in' : ''}`} style={order < 25 ? { animationDelay: `${order * 0.035}s` } : undefined}>
+      <span className="cr-mut num pt-1.5 text-[13px]">{r.row ? `แถว ${r.row}` : 'เพิ่มเอง'}</span>
+      <strong className="cr-d break-all pt-1 text-[17px] leading-snug">{r.refId || '(ว่าง)'}</strong>
+      <div>{r.problem ? null : <BuSelect bus={bus} value={r.bu} onChange={bu => onBu(r.id, bu)} label={`BU ของ ${name}`} disabled={locked} />}</div>
+      <div className="pt-1.5">
+        {items.map(i => (
+          <div key={i.id} className="cr-cs">
+            <span className="min-w-0"><span className="block leading-snug">{i.course.title}</span><span className="cr-mut block break-words text-[12.5px]">ID {i.course.id}, รหัส {i.course.code}{i.note ? <span className={i.state === 'ok' ? '' : 'text-danger'}>, {i.note}</span> : null}</span></span>
+            <span key={i.state} className={`cr-flap ${i.state}`}>{STATE_LABEL[i.state]}</span>
+          </div>
+        ))}
+        {v.msg && <span className={v.need ? 'text-danger' : 'cr-mut'}>{v.msg}</span>}
+      </div>
+      <div className="text-right">
+        {!locked && <button type="button" className="cr-btn" aria-label={`เอา ${name} ออก`} onClick={() => onRemove(r.id)}>เอาออก</button>}
+        {locked && bad && !running && <button type="button" className="cr-btn" aria-label={`ส่ง ${name} ใหม่`} onClick={() => onRetry(r.id)}>ส่งใหม่</button>}
       </div>
     </div>
   )
-}
+}, (a, b) => a.v.r === b.v.r && a.v.msg === b.v.msg && a.bus === b.bus && a.order === b.order && a.locked === b.locked && a.running === b.running
+  && a.onBu === b.onBu && a.onRemove === b.onRemove && a.onRetry === b.onRetry && a.items.length === b.items.length && a.items.every((x, i) => x === b.items[i]))
+const NONE: Item[] = []
 
 export default function LmsStatusPage() {
   const { isAdmin, isChecking } = useAuth()
@@ -71,24 +78,25 @@ export default function LmsStatusPage() {
   const [bus, setBus] = useState<LmsBu[]>([])
   const [maxRows, setMaxRows] = useState(500)
   const [loadError, setLoadError] = useState('')
-  const [step, setStep] = useState<Step>('input')
   const [token, setToken] = useState('')
   const [when, setWhen] = useState('')
-  const [file, setFile] = useState<{ name: string; rows: LmsImportRow[] } | null>(null)
+  const [fileName, setFileName] = useState('')
   const [reading, setReading] = useState(false)
   const [drag, setDrag] = useState(false)
-  const [pasted, setPasted] = useState('')
+  const [typing, setTyping] = useState(false)
+  const [typed, setTyped] = useState('')
   const [rows, setRows] = useState<Row[]>([])
-  const [checked, setChecked] = useState(false)
-  const [items, setItems] = useState<Item[]>([])
+  const [sent, setSent] = useState<Item[] | null>(null) // null = nothing sent yet, the list can still change
   const [running, setRunning] = useState(false)
   const [pause, setPause] = useState<Pause>(null)
+  const [eta, setEta] = useState<number | null>(null)
   const [now, setNow] = useState(0)
   const batch = useRef('')
-  const source = useRef<{ file: unknown; pasted: string | null }>({ file: null, pasted: null }) // what the checked rows were made from
   const stop = useRef(false)
   const busy = useRef(false)
+  const nextId = useRef(1)
 
+  useIsoLayoutEffect(() => { document.documentElement.classList.add('cr-page'); return () => document.documentElement.classList.remove('cr-page') }, [])
   const loadConfig = useCallback(() => {
     setLoadError('')
     getLmsConfig().then(c => { setBus(c.bus); setMaxRows(c.maxRows) }).catch(e => setLoadError(errMsg(e, 'โหลดรายการหลักสูตรไม่สำเร็จ')))
@@ -97,8 +105,32 @@ export default function LmsStatusPage() {
   useEffect(() => { setWhen(nowLocal()); setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
   useEffect(() => { stop.current = false; return () => { stop.current = true } }, []) // leaving the page stops the loop
 
-  const left = items.filter(i => i.state === 'wait').length
-  const unfinished = step === 'send' && (running || left > 0)
+  // What each row will really send: a course an earlier row already sends for the same rider is left out
+  const view = useMemo(() => {
+    const seen = new Map<string, number>()
+    return rows.map((r): Checked => {
+      if (r.problem) return { r, send: [], msg: `${r.problem} จะไม่ส่ง`, need: false }
+      if (!r.bu) return { r, send: [], msg: r.buText ? `ในไฟล์เขียน BU ว่า "${r.buText}" เลือก BU ก่อน` : 'เลือก BU ก่อน จึงจะรู้หลักสูตร', need: true }
+      let dup = -1
+      const send = (bus.find(b => b.bu === r.bu)?.courses ?? []).filter(c => {
+        const k = `${r.refId.toUpperCase()}|${c.id}|${c.code}`, first = seen.get(k)
+        if (first !== undefined) { dup = first; return false }
+        seen.set(k, r.row); return true
+      })
+      const where = dup > 0 ? `แถว ${dup}` : 'คนที่เพิ่มไว้แล้ว'
+      return { r, send, msg: !send.length ? `ซ้ำกับ${where} จะไม่ส่ง` : dup >= 0 ? `บางหลักสูตรซ้ำกับ${where} จึงไม่ส่งซ้ำ` : '', need: false }
+    })
+  }, [rows, bus])
+  const planned = useMemo(() => view.flatMap(v => v.send.map((c): Item => ({ id: `${v.r.id}-${c.id}-${c.code}`, rowId: v.r.id, refId: v.r.refId, bu: v.r.bu as string, course: c, state: 'wait', note: '' }))), [view])
+  const items = sent ?? planned
+  const byRow = useMemo(() => { const m = new Map<number, Item[]>(); for (const i of items) { const l = m.get(i.rowId); if (l) l.push(i); else m.set(i.rowId, [i]) } return m }, [items])
+
+  const count = (s: Item['state']) => items.filter(i => i.state === s).length
+  const left = count('wait') + count('sending'), bad = count('fail') + count('unknown')
+  const people = new Set(items.filter(i => i.state === 'wait').map(i => i.refId.toUpperCase())).size
+  const need = view.filter(v => v.need)
+  const finished = !!sent && !running && left === 0
+  const unfinished = !!sent && left > 0
   useEffect(() => {
     if (!unfinished) return
     const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = '' }
@@ -106,282 +138,196 @@ export default function LmsStatusPage() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [unfinished])
 
-  const coursesOf = useCallback((bu: string | null) => bus.find(b => b.bu === bu)?.courses ?? [], [bus])
+  // ── token signal ──
+  const exp = tokenExp(token), hasToken = !!token.trim()
+  const secs = typeof exp === 'number' ? Math.floor((exp - now) / 1000) : null
+  const lamp = !hasToken ? '' : exp === undefined || (secs !== null && secs <= 0) ? 'r' : secs !== null && secs < 120 ? 'a' : 'g'
+  const tokenOk = lamp === 'a' || lamp === 'g'
+  const clock = !hasToken ? 'ยังไม่มี' : exp === undefined ? 'ไม่ถูกรูปแบบ' : secs === null ? 'พร้อมใช้' : secs <= 0 ? 'หมดอายุ' : `${Math.floor(secs / 60)}:${pad(secs % 60)}`
+  const future = !!when && now > 0 && new Date(when).getTime() > now + 60_000
 
-  // What each row will really send: a course already sent for the same rider by an earlier row is left out
-  const view = useMemo(() => {
-    const seen = new Map<string, number>()
-    return rows.map(r => {
-      if (r.problem) return { r, send: [] as LmsCourse[], msg: `${r.problem} ข้าม`, cls: 'bg-attention-soft text-attention', need: false }
-      if (!r.bu) return { r, send: [] as LmsCourse[], msg: r.buText ? `ไม่รู้จัก "${r.buText}" เลือก BU` : 'เลือก BU', cls: 'bg-danger-soft text-danger', need: true }
-      let dup = 0
-      const send = coursesOf(r.bu).filter(c => {
-        const k = `${r.refId.toUpperCase()}|${c.id}|${c.code}`, first = seen.get(k)
-        if (first !== undefined) { dup = first; return false }
-        seen.set(k, r.row); return true
-      })
-      return { r, send, msg: !send.length ? `ซ้ำแถว ${dup} ข้าม` : dup ? `พร้อมส่ง บางหลักสูตรซ้ำแถว ${dup}` : 'พร้อมส่ง', cls: send.length ? 'bg-ok-soft text-ok' : 'bg-attention-soft text-attention', need: false }
-    })
-  }, [rows, coursesOf])
-  const total = view.reduce((n, v) => n + v.send.length, 0)
-  const people = new Set(view.filter(v => v.send.length).map(v => v.r.refId.toUpperCase())).size
-  const needBu = view.filter(v => v.need).length
-  const skipped = view.filter(v => !v.need && !v.send.length).length
-
+  // ── list ──
+  const addRows = async (list: LmsImportRow[], replaceFile: boolean) => {
+    const keep = replaceFile ? rows.filter(r => r.row === 0) : rows
+    if (keep.length + list.length > maxRows) { await notify({ title: 'รายชื่อเกินกำหนด', message: `ส่งได้ครั้งละไม่เกิน ${maxRows} แถว แบ่งเป็นหลายไฟล์ก่อน`, tone: 'danger' }); return false }
+    setRows([...keep, ...list.map(r => ({ ...r, id: nextId.current++ }))].sort((a, b) => (a.row || 1e9) - (b.row || 1e9)))
+    return true
+  }
   const pick = async (f: File | undefined) => {
-    if (!f || reading) return
+    if (!f || reading || sent) return
     setReading(true)
-    try { setFile({ name: f.name, rows: await parseLmsFile(f) }) }
+    try { if (await addRows(await parseLmsFile(f), true)) setFileName(f.name) }
     catch (e) { await notify({ title: 'อ่านไฟล์ไม่ได้', message: errMsg(e, 'ลองใหม่อีกครั้ง'), tone: 'danger' }) }
     finally { setReading(false) }
   }
-
-  const goCheck = async () => {
-    const exp = tokenExp(token)
-    const problems = [
-      exp === undefined && 'วาง token ของ VMP ให้ถูกต้อง', typeof exp === 'number' && exp <= Date.now() && 'token หมดอายุแล้ว วางตัวใหม่',
-      !when && 'เลือกวันเวลาที่เรียนจบ',
-    ].filter(Boolean) as string[]
+  const addTyped = async () => {
     // one rider per line; a BU after the ID (two columns copied from Excel) is read too
-    const typed = pasted.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [, id, bu] = /^([^\s,;]+)[\s,;]*(.*)$/.exec(l) ?? ['', l, '']; return { id, bu } })
-    const n = (file?.rows.length ?? 0) + typed.length
-    if (!n) problems.push('เลือกไฟล์ หรือวาง Rider ID')
-    if (n > maxRows) problems.push(`ส่งได้ครั้งละไม่เกิน ${maxRows} แถว`)
-    if (problems.length) { await notify({ title: 'ข้อมูลยังไม่ครบ', message: problems.join(', '), tone: 'danger' }); return }
-    // going back to fix the token or date must not undo the BUs already chosen
-    if (source.current.file !== file || source.current.pasted !== pasted) {
-      const base = file?.rows ?? []
-      const from = base.reduce((m, r) => Math.max(m, r.row), 0)
-      setRows([...base, ...typed.map((t, i): LmsImportRow => ({ row: from + i + 1, refId: t.id, buText: t.bu, bu: bus.find(b => norm(b.bu) === norm(t.bu))?.bu ?? null, problem: REF_ID.test(t.id) ? null : 'Rider ID มีอักขระที่ใช้ไม่ได้' }))].map((r, id) => ({ ...r, id })))
-      source.current = { file, pasted }
-    }
-    setChecked(false); setStep('check'); window.scrollTo(0, 0)
+    const list = typed.split('\n').map(l => l.trim()).filter(Boolean).map((l): LmsImportRow => {
+      const [, id, bu] = /^([^\s,;]+)[\s,;]*(.*)$/.exec(l) ?? ['', l, '']
+      return { row: 0, refId: id, buText: bu, bu: bus.find(b => norm(b.bu) === norm(bu))?.bu ?? null, problem: REF_ID.test(id) ? null : 'Rider ID มีอักขระที่ใช้ไม่ได้' }
+    })
+    if (list.length && await addRows(list, false)) { setTyped(''); setTyping(false) }
   }
+  const onBu = useCallback((id: number, bu: string) => setRows(p => p.map(r => (r.id === id ? { ...r, bu } : r))), [])
+  const onRemove = useCallback((id: number) => setRows(p => p.filter(r => r.id !== id)), [])
+  const fillNeed = (bu: string) => setRows(p => p.map(r => (!r.bu && !r.problem ? { ...r, bu } : r)))
 
-  // Sends every waiting item, one at a time. `list` is the working copy; the state only mirrors it.
-  const run = async (list: Item[], tk: string, only?: (i: Item) => boolean) => {
+  // ── sending: every waiting item, one at a time. `list` is the working copy; the state mirrors it ──
+  const run = async (list: Item[], only?: number) => {
     if (busy.current) return
     busy.current = true; stop.current = false
-    setRunning(true); setPause(null)
-    let why: Pause = null, fails = 0
-    const put = (i: Item, p: Partial<Item>) => { Object.assign(i, p); setItems(list.map(x => ({ ...x }))) }
-    for (const it of list) {
-      if (it.state !== 'wait' || (only && !only(it))) continue
+    setRunning(true); setPause(null); setEta(null)
+    let why: Pause = null, fails = 0, done = 0
+    const began = performance.now()
+    const put = (k: number, p: Partial<Item>) => { list[k] = { ...list[k], ...p }; setSent([...list]) }
+    for (let k = 0; k < list.length; k++) {
+      const it = list[k]
+      if (it.state !== 'wait' || (only !== undefined && it.rowId !== only)) continue
       if (stop.current) { why = 'user'; break }
-      put(it, { state: 'sending', note: '' })
+      put(k, { state: 'sending', note: '' })
       try {
-        const r = await sendLmsStatus({ token: cleanToken(tk), refId: it.refId, bu: it.bu, courseId: it.course.id, completedAt: toApi(when), batchId: batch.current })
-        if (r.tokenExpired) { put(it, { state: 'wait', note: '' }); why = 'token'; break }
+        const r = await sendLmsStatus({ token: cleanToken(token), refId: it.refId, bu: it.bu, courseId: it.course.id, completedAt: toApi(when), batchId: batch.current })
+        if (r.tokenExpired) { put(k, { state: 'wait', note: '' }); why = 'token'; break }
         const note = [r.status ? `HTTP ${r.status}` : '', r.error ?? '', r.ok ? '' : r.response.slice(0, 300)].filter(Boolean).join(' ')
-        put(it, { state: r.ok ? 'ok' : r.unknown ? 'unknown' : 'fail', note })
+        put(k, { state: r.ok ? 'ok' : r.unknown ? 'unknown' : 'fail', note })
         fails = r.ok ? 0 : fails + 1
       } catch (e) {
         const st = (e as { response?: { status?: number } })?.response?.status
         // 429 and 503 are answered before anything is sent, so the item simply waits
-        if (st === 429 || st === 503) { put(it, { state: 'wait', note: errMsg(e, '') }); why = 'fails'; break }
-        put(it, st ? { state: 'fail', note: errMsg(e, `HTTP ${st}`) } : { state: 'unknown', note: 'การเชื่อมต่อกับ CTS ขาด' })
+        if (st === 429 || st === 503) { put(k, { state: 'wait', note: errMsg(e, '') }); why = 'fails'; break }
+        put(k, st ? { state: 'fail', note: errMsg(e, `HTTP ${st}`) } : { state: 'unknown', note: 'การเชื่อมต่อกับ CTS ขาด' })
         fails++
       }
+      done++
+      setEta(Math.ceil((((performance.now() - began) / done) * list.filter(x => x.state === 'wait').length) / 1000))
       if (fails >= MAX_FAILS && list.some(x => x.state === 'wait')) { why = 'fails'; break }
     }
-    busy.current = false
     const rest = list.some(i => i.state === 'wait')
+    busy.current = false
     setRunning(false); setPause(why ?? (rest ? 'user' : null))
     if (!rest) {
-      const bad = list.filter(i => i.state !== 'ok').length
-      toast.show(bad ? { text: `ส่งครบแล้ว ไม่สำเร็จ ${bad} รายการ`, tone: 'danger' } : { text: `ส่งสำเร็จทั้งหมด ${list.length} รายการ`, tone: 'ok' })
+      const n = list.filter(i => i.state !== 'ok').length
+      toast.show(n ? { text: `ส่งครบแล้ว ไม่สำเร็จ ${n} รายการ`, tone: 'danger' } : { text: `ส่งสำเร็จทั้งหมด ${list.length} รายการ`, tone: 'ok' })
     }
   }
-
-  const start = async () => {
-    const exp = tokenExp(token)
-    if (typeof exp === 'number' && exp <= Date.now()) { await notify({ title: 'token หมดอายุแล้ว', message: 'กลับไปแก้แล้ววาง token ใหม่ รายชื่อยังอยู่ครบ', tone: 'danger' }); return }
-    const list = view.flatMap(v => v.send.map((c): Item => ({ id: `${v.r.id}-${c.id}-${c.code}`, refId: v.r.refId, bu: v.r.bu as string, course: c, state: 'wait', note: '' })))
-    batch.current = `lms-${Date.now().toString(36)}`
-    setItems(list); setStep('send'); window.scrollTo(0, 0)
-    void run(list, token)
+  const go = () => {
+    if (!sent) batch.current = `lms-${Date.now().toString(36)}`
+    void run([...items])
   }
-  const retry = async (refId: string, bu: string) => {
-    const mine = (i: Item) => i.refId === refId && i.bu === bu && (i.state === 'fail' || i.state === 'unknown')
+  const retry = async (rowId: number) => {
+    const mine = (i: Item) => i.rowId === rowId && (i.state === 'fail' || i.state === 'unknown')
+    if (!tokenOk) { await notify({ title: 'ต้องใช้ token ใหม่', message: 'วาง token ของ VMP ด้านบนก่อน แล้วกดส่งใหม่', tone: 'danger' }); return }
     if (items.some(i => mine(i) && i.state === 'unknown') && !(await confirm({ title: 'ส่งรายการที่ไม่ทราบผลอีกครั้ง?', message: 'รอบก่อนอาจส่งถึง VMP แล้ว ตรวจใน VMP ก่อนเพื่อไม่ให้ส่งซ้ำ', confirmLabel: 'ส่งอีกครั้ง' }))) return
-    // only this rider: other waiting items stay for "ส่งต่อ"
-    const list = items.map(i => (mine(i) ? { ...i, state: 'wait' as const, note: '' } : { ...i }))
-    void run(list, token, i => i.refId === refId && i.bu === bu)
+    void run(items.map(i => (mine(i) ? { ...i, state: 'wait' as const, note: '' } : i)), rowId)
   }
+  const retryRef = useRef(retry); retryRef.current = retry
+  const onRetry = useCallback((id: number) => { void retryRef.current(id) }, [])
   const reset = async () => {
     if (left > 0 && !(await confirm({ title: 'เริ่มชุดใหม่?', message: `ยังมี ${left} รายการที่ยังไม่ได้ส่ง รายการเหล่านี้จะหายไป`, confirmLabel: 'เริ่มชุดใหม่', tone: 'danger' }))) return
-    setItems([]); setRows([]); setFile(null); setPasted(''); setPause(null); setWhen(nowLocal()); setStep('input'); source.current = { file: null, pasted: null }
+    setSent(null); setRows([]); setFileName(''); setTyped(''); setPause(null); setEta(null); setWhen(nowLocal())
   }
 
-  const count = (s: ItemState) => items.filter(i => i.state === s).length
-  const groups = useMemo(() => {
-    const m = new Map<string, Item[]>()
-    for (const i of items) { const k = `${i.refId}|${i.bu}`; m.set(k, [...(m.get(k) ?? []), i]) }
-    return [...m.values()]
-  }, [items])
-  const tokenOk = (() => { const e = tokenExp(token); return e === null || (typeof e === 'number' && e > now) })()
-  const th = 'px-3 py-2 text-left text-[12.5px] font-medium text-muted'
-  const td = 'px-3 py-2 align-top'
-  const future = !!when && now > 0 && new Date(when).getTime() > now + 60_000
+  // ── wording ──
+  const dead = !!sent && !running && left > 0 && (pause === 'token' || !tokenOk)
+  const blocked = running ? 'กำลังส่ง' : finished ? 'ส่งครบแล้ว' : !rows.length ? 'ยังไม่มีรายชื่อ' : need.length ? 'เลือก BU ให้ครบก่อน' : !left ? 'ไม่มีรายการให้ส่ง'
+    : !hasToken ? 'วาง token ก่อน' : !tokenOk || pause === 'token' ? 'ต้องใช้ token ใหม่' : !when ? 'เลือกวันเวลาก่อน' : ''
+  const headline = running ? 'กำลังเดินรถ' : finished ? (bad ? `เดินรถครบแล้ว ไม่สำเร็จ ${bad} รายการ` : 'ถึง VMP ครบทุกคน') : !rows.length ? 'วางไฟล์เพื่อจัดรถเข้าสาย' : sent ? (dead ? 'หยุดที่สัญญาณแดง' : 'หยุดรถไว้') : need.length ? `มี ${need.length} คนยังไม่มีสาย` : 'พร้อมออกรถ'
+  const sub = running ? 'อย่าปิดหรือเปลี่ยนหน้านี้' : finished ? (bad ? 'กด "ส่งใหม่" ในรายชื่อเฉพาะคนที่ไม่สำเร็จ' : 'บันทึกในประวัติการใช้งานทุกรายการแล้ว') : !rows.length ? 'แต่ละสายคือ BU แต่ละสถานีคือหลักสูตรที่จะส่ง' : sent ? `เหลือ ${left} รายการ` : 'กดแล้วส่งทันที VMP จะขึ้นว่าผ่าน และยกเลิกจาก CTS ไม่ได้'
+  const mode: RailMode = running ? 'run' : finished ? (bad ? 'mixed' : 'end') : dead || pause === 'fails' ? 'stop' : 'pause'
 
   if (!isChecking && !isAdmin) return (
-    <AppShell><PageHeader title="อัปเดตผลอบรม LMS" /><div className="rounded-lg border border-dashed border-line-strong py-16 text-center text-muted">หน้านี้สำหรับ Admin เท่านั้น</div></AppShell>
+    <AppShell><div className="rounded-lg border border-dashed border-line-strong py-16 text-center text-muted">หน้านี้สำหรับ Admin เท่านั้น</div></AppShell>
   )
 
   return (
     <AppShell>
-      <PageHeader
-        title={step === 'check' ? 'ตรวจก่อนส่ง' : 'อัปเดตผลอบรม LMS'}
-        description={step === 'input' ? 'บันทึกใน VMP ว่าไรเดอร์ผ่านหลักสูตรแล้ว สำหรับคนที่ผลจาก LMS ไม่ sync มา ส่งได้หลายคนในครั้งเดียว'
-          : step === 'check' ? 'ยังไม่ได้ส่งอะไรไป VMP' : `${groups.length} คน ${items.length} รายการ เรียนจบ ${toApi(when)}`}
-      />
-      {loadError && <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-sunken px-4 py-3 text-[13px] text-danger" role="alert">{loadError}<button className="btn" onClick={loadConfig}>ลองใหม่</button></div>}
+      <MotionConfig reducedMotion="user">
+        <div className="cr">
+          <h1 className="cr-d">อัปเดตผลอบรม LMS</h1>
+          <p className="cr-mut mb-5 mt-0.5">ส่งผลเรียนของไรเดอร์เข้า VMP สำหรับคนที่ผลไม่ sync มาเอง ดูได้ว่าใครถึงไหนแล้ว</p>
+          {loadError && <div className="cr-alert !mt-0 mb-4" role="alert">{loadError}<button type="button" className="cr-btn" onClick={loadConfig}>ลองใหม่</button></div>}
 
-      {step === 'input' && (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section className="panel panel-pad space-y-5">
-            <TokenField id="lms-token" label="Token ของ VMP" value={token} onChange={setToken} now={now} />
-            <div>
-              <label htmlFor="lms-when" className="mb-1 block text-[13px] font-medium text-ink">วันเวลาที่เรียนจบ</label>
-              <input id="lms-when" type="datetime-local" step={1} className="field num" value={when} onChange={e => setWhen(e.target.value)} />
-              <p className={`mt-1 text-[12.5px] ${future ? 'text-attention' : 'text-muted'}`}>{future ? 'วันเวลานี้ยังมาไม่ถึง ตรวจอีกครั้ง' : 'ใช้ค่าเดียวกันทุกคนในไฟล์'}</p>
+          <section className="cr-desk" aria-label="ตั้งค่าการส่ง">
+            <div className="flex items-center gap-5">
+              <div className="cr-mast" role="img" aria-label={lamp === 'g' ? 'token ใช้ได้' : lamp === 'a' ? 'token ใกล้หมดอายุ' : lamp === 'r' ? 'token ใช้ไม่ได้' : 'ยังไม่มี token'}>
+                {(['r', 'a', 'g'] as const).map(c => <div key={c} className={`cr-lamp ${c}${lamp === c ? ' on' : ''}`} />)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <label htmlFor="lms-token" className="font-semibold">Token ของ VMP</label>
+                <div className="cr-d num text-[30px] leading-[1.5]" data-testid="lms-clock">{clock}</div>
+                <input id="lms-token" type="password" className="cr-in" value={token} disabled={running} onChange={e => { setToken(e.target.value); setPause(p => (p === 'token' ? 'user' : p)) }} placeholder="วาง token ของ VMP" autoComplete="new-password" spellCheck={false} data-1p-ignore data-lpignore="true" />
+                <p className="cr-mut mt-1 text-[12.5px]">ไม่บันทึกไว้ หายเมื่อรีเฟรชหน้า</p>
+              </div>
             </div>
-            <div>
-              <h2 className="mb-1 text-[13px] font-medium text-ink">BU ที่ใช้ในไฟล์ได้</h2>
-              <table className="w-full text-[13px]">
-                <thead><tr className="border-b border-line bg-sunken"><th scope="col" className={th}>BU</th><th scope="col" className={th}>หลักสูตรที่จะยิง</th></tr></thead>
-                <tbody>{bus.map(b => <tr key={b.bu} className="border-b border-line"><th scope="row" className={`${td} whitespace-nowrap text-left font-medium text-ink`}>{b.bu}</th><td className={td}><div className="space-y-2">{b.courses.map(c => <CourseName key={c.id} c={c} />)}</div></td></tr>)}</tbody>
-              </table>
+            <div className="flex flex-col justify-center">
+              <label htmlFor="lms-when" className="mb-1.5 font-semibold">วันเวลาที่เรียนจบ</label>
+              <input id="lms-when" type="datetime-local" step={1} className="cr-in num" value={when} disabled={!!sent} onChange={e => setWhen(e.target.value)} />
+              <span className={`mt-1.5 text-[12.5px] ${future ? 'text-attention' : 'cr-mut'}`}>{future ? 'วันเวลานี้ยังมาไม่ถึง ตรวจอีกครั้ง' : 'ใช้ค่าเดียวกันทุกคน'}</span>
             </div>
-          </section>
-          <section className="panel panel-pad space-y-5">
-            <div>
-              <h2 className="mb-1 text-[13px] font-medium text-ink">ไฟล์รายชื่อไรเดอร์</h2>
-              <label
-                onDragOver={e => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
-                onDrop={e => { e.preventDefault(); setDrag(false); void pick(e.dataTransfer.files[0]) }}
-                className={`flex cursor-pointer flex-col items-center gap-1 rounded-md border border-dashed px-4 py-8 text-center transition-colors focus-within:border-accent ${drag ? 'border-accent bg-accent-soft' : 'border-line-strong bg-sunken hover:border-faint'}`}>
-                <span className="text-[13.5px] font-medium text-accent">{reading ? 'กำลังอ่านไฟล์...' : 'เลือกไฟล์ หรือลากมาวางที่นี่'}</span>
-                <span className="text-[12.5px] text-muted">.xlsx, .csv หรือ .json ไม่เกิน {maxRows} แถว</span>
-                <input type="file" accept=".xlsx,.xls,.csv,.json" className="sr-only" aria-label="เลือกไฟล์รายชื่อไรเดอร์" disabled={reading} onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }} />
+            <div className="flex flex-col justify-center gap-2">
+              <label className={`cr-drop${fileName ? ' has' : ''}${drag ? ' over' : ''}${sent ? ' lock' : ''}`}
+                onDragOver={e => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={e => { e.preventDefault(); setDrag(false); void pick(e.dataTransfer.files[0]) }}>
+                <span className="cr-d break-all text-[18px]">{reading ? 'กำลังอ่านไฟล์' : fileName || 'วางไฟล์รายชื่อที่นี่'}</span>
+                <span className="cr-mut num text-[13px]">{fileName ? `อ่านได้ ${rows.filter(r => r.row).length} แถว${sent ? '' : ' กดเพื่อเปลี่ยนไฟล์'}` : '.xlsx .csv .json มีคอลัมน์ ref_id และ BU'}</span>
+                <input type="file" accept=".xlsx,.xls,.csv,.json" className="sr-only" aria-label="เลือกไฟล์รายชื่อไรเดอร์" disabled={reading || !!sent || !bus.length} onChange={e => { void pick(e.target.files?.[0]); e.target.value = '' }} />
               </label>
-              {file && (
-                <div className="mt-2 flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2 text-[13px]">
-                  <span className="min-w-0 break-words"><span className="font-medium text-ink">{file.name}</span> <span className="text-muted num">อ่านได้ {file.rows.length} แถว</span></span>
-                  <button className="btn-quiet shrink-0" onClick={() => setFile(null)}>เอาออก</button>
+              {!sent && (
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+                  <button type="button" className="cr-link" onClick={() => downloadLmsTemplate().catch(() => notify({ title: 'โหลดไฟล์ตัวอย่างไม่สำเร็จ', message: 'ลองใหม่อีกครั้ง', tone: 'danger' }))}>โหลดไฟล์ตัวอย่าง</button>
+                  <button type="button" className="cr-link" aria-expanded={typing} onClick={() => setTyping(t => !t)}>พิมพ์ Rider ID เอง</button>
                 </div>
               )}
-            </div>
-            <div>
-              <h2 className="mb-1 text-[13px] font-medium text-ink">ในไฟล์ใส่ 2 คอลัมน์</h2>
-              <pre className="overflow-x-auto rounded-md bg-sunken p-3 text-[12.5px] leading-relaxed">{'ref_id      BU\nI7E1T2      LOTUS\'s\nA1B2C3      7-ELEVEN'}</pre>
-              <button className="btn mt-2" onClick={() => downloadLmsTemplate().catch(() => notify({ title: 'โหลดไฟล์ตัวอย่างไม่สำเร็จ', message: 'ลองใหม่อีกครั้ง', tone: 'danger' }))}>โหลดไฟล์ตัวอย่าง</button>
-            </div>
-            <div>
-              <label htmlFor="lms-ids" className="mb-1 block text-[13px] font-medium text-ink">หรือวาง Rider ID เอง</label>
-              <textarea id="lms-ids" rows={3} className="field font-mono" value={pasted} onChange={e => setPasted(e.target.value)} placeholder="บรรทัดละ 1 คน แล้วเลือก BU ในหน้าถัดไป" spellCheck={false} />
-            </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <button className="btn-primary" onClick={goCheck} disabled={reading || !bus.length}>ตรวจรายชื่อก่อนส่ง</button>
-              <span className="text-[12.5px] text-muted">ยังไม่ส่งอะไรไป VMP</span>
+              <AnimatePresence initial={false}>
+                {typing && !sent && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <label htmlFor="lms-ids" className="sr-only">Rider ID บรรทัดละ 1 คน</label>
+                    <textarea id="lms-ids" rows={3} className="cr-in" value={typed} onChange={e => setTyped(e.target.value)} placeholder={"บรรทัดละ 1 คน ใส่ BU ต่อท้ายได้\nI7E1T2 LOTUS's"} spellCheck={false} />
+                    <button type="button" className="cr-btn mt-1.5" disabled={!typed.trim() || !bus.length} onClick={addTyped}>เพิ่มเข้ารายชื่อ</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </section>
-        </div>
-      )}
 
-      {step === 'check' && (
-        <div className="space-y-6">
-          <section className="panel panel-pad">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <h2 className="section-title num">{people} คน รวม {total} รายการ</h2>
-              <span className="text-[12.5px] text-attention num">{[needBu ? `ต้องเลือก BU อีก ${needBu} แถว` : '', skipped ? `ข้าม ${skipped} แถว` : ''].filter(Boolean).join(', ')}</span>
-            </div>
-            {needBu > 1 && (
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
-                <label htmlFor="lms-fill">ใส่ BU ให้ทุกแถวที่ยังไม่มี</label>
-                <select id="lms-fill" className="field !w-44" value="" onChange={e => { const v = e.target.value; setRows(p => p.map(r => (!r.bu && !r.problem ? { ...r, bu: v } : r))) }}>
-                  <option value="" disabled>เลือก BU</option>{bus.map(b => <option key={b.bu}>{b.bu}</option>)}
-                </select>
-              </div>
-            )}
-            <div className="relative max-h-[60vh] overflow-auto">
-              <table className="w-full min-w-[860px] text-[13px]">
-                <thead className="sticky top-0 z-10 bg-sunken"><tr><th scope="col" className={th}>แถว</th><th scope="col" className={th}>Rider ID</th><th scope="col" className={th}>BU</th><th scope="col" className={th}>หลักสูตรที่จะยิง</th><th scope="col" className={th}>ผลตรวจ</th><th scope="col" className={th}><span className="sr-only">จัดการ</span></th></tr></thead>
-                <tbody>{view.map(({ r, send, msg, cls, need }) => (
-                  <tr key={r.id} className="border-b border-line">
-                    <td className={`${td} num text-muted`}>{r.row}</td>
-                    <th scope="row" className={`${td} break-all text-left font-mono font-medium text-ink`}>{r.refId || '(ว่าง)'}</th>
-                    <td className={td}>
-                      <select aria-label={`BU ของ ${r.refId || `แถว ${r.row}`}`} className={`field !w-36 ${need ? '!border-danger' : ''}`} value={r.bu ?? ''} disabled={!!r.problem} onChange={e => setRows(p => p.map(x => (x.id === r.id ? { ...x, bu: e.target.value } : x)))}>
-                        <option value="" disabled>เลือก BU</option>{bus.map(b => <option key={b.bu}>{b.bu}</option>)}
-                      </select>
-                    </td>
-                    <td className={`${td} text-ink`}>{send.length ? <div className="space-y-2">{send.map(c => <CourseName key={c.id} c={c} />)}</div> : <span className="text-muted">{need ? 'ยังไม่รู้' : 'ไม่ส่ง'}</span>}</td>
-                    <td className={td}><Badge cls={cls}>{msg}</Badge></td>
-                    <td className={`${td} text-right`}><button className="btn-quiet" aria-label={`เอาแถว ${r.row} ออก`} onClick={() => setRows(p => p.filter(x => x.id !== r.id))}>เอาออก</button></td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-          </section>
-          <section className="panel panel-pad">
-            <h2 className="section-title mb-2">ค่าที่ส่งเหมือนกันทุกคน</h2>
-            <dl className="flex flex-wrap gap-x-8 gap-y-2 text-[13px]">
-              {[['วันเวลาทั้ง 4 ช่อง', toApi(when)], ['เลขใบรับรอง', 'Mockup'], ['id', '4001'], ['learning_progress', '100'], ['learning_roadmap', '[0]'], ['status', 'true'], ['certificate_url, exam', 'null']].map(([k, v]) => <div key={k} className="flex gap-2"><dt className="text-muted">{k}</dt><dd className="num text-ink">{v}</dd></div>)}
-            </dl>
-            {future && <p className="mt-2 text-[12.5px] text-attention">วันเวลานี้ยังมาไม่ถึง ตรวจอีกครั้ง</p>}
-          </section>
-          <section className="panel panel-pad space-y-3">
-            <p className="text-[13.5px] text-ink">VMP จะขึ้นว่าทุกคน<strong className="font-semibold">ผ่านหลักสูตรตามตารางนี้</strong>ทันที และยกเลิกจาก CTS ไม่ได้</p>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <label className="flex items-start gap-2 text-[13.5px]"><input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--accent)]" checked={checked} onChange={e => setChecked(e.target.checked)} />ตรวจแล้วว่าเป็นไรเดอร์ที่เรียนจบ หรือได้รับอนุมัติให้ผ่าน</label>
-              <div className="flex flex-wrap gap-2">
-                <button className="btn" onClick={() => setStep('input')}>กลับไปแก้</button>
-                <button className="btn-primary" onClick={start} disabled={!checked || needBu > 0 || !total}>{needBu ? 'เลือก BU ให้ครบก่อน' : `ยืนยันส่ง ${people} คน ${total} รายการ`}</button>
+          <section className="cr-map" aria-label="แผนที่การส่ง">
+            <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div aria-live="polite"><h2 className="cr-d text-[20px]">{headline}</h2><p className="cr-mut text-[13px]">{sub}</p></div>
+              <div className="flex flex-wrap items-center gap-3">
+                {sent && !running && <button type="button" className="cr-btn" onClick={reset}>เริ่มชุดใหม่</button>}
+                {!finished && <button type="button" className="cr-go cr-d num" disabled={!!blocked} onClick={go}>{blocked || (sent ? `ส่งต่ออีก ${left} รายการ` : `ส่ง ${people} คน ${left} รายการ`)}</button>}
               </div>
             </div>
+            <AnimatePresence>
+              {!running && left > 0 && (dead || pause === 'fails') && (
+                <motion.div key="alert" className="cr-alert" role="alert" initial={{ y: -20, scaleY: 0.6, opacity: 0 }} animate={{ y: 0, scaleY: 1, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ type: 'spring', stiffness: 420, damping: 20 }}>
+                  <strong className="cr-d text-[18px]">{dead ? 'token หมดอายุ รถทุกคันหยุดแล้ว' : 'หยุดชั่วคราว ปลายทางมีปัญหา'}</strong>
+                  <span>{dead ? 'วาง token ใหม่ในช่องด้านบนแล้วกดส่งต่อ คนที่สำเร็จแล้วจะไม่ถูกส่งซ้ำ' : 'ดูสาเหตุในรายชื่อก่อนกดส่งต่อ'}</span>
+                </motion.div>
+              )}
+              {!sent && need.length > 0 && (
+                <motion.div key="lost" className="cr-lost" initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}>
+                  <strong className="cr-d break-all text-[18px]">{need.slice(0, 4).map(v => v.r.refId).join(', ')}{need.length > 4 ? ` และอีก ${need.length - 4} คน` : ''}</strong>
+                  <span>{need.length > 1 ? 'ยังไม่มี BU เลือกให้ทุกคนที่นี่ หรือเลือกทีละคนในรายชื่อ' : need[0].msg}</span>
+                  <div className="w-[180px]"><BuSelect bus={bus} value={null} onChange={fillNeed} label="ใส่ BU ให้ทุกคนที่ยังไม่มี" /></div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {bus.length > 0 && <TrackMap bus={bus} rows={rows} items={items} halted={dead} finished={finished} />}
           </section>
-        </div>
-      )}
 
-      {step === 'send' && (
-        <div className="space-y-6">
-          {running && <div className="panel panel-pad flex flex-wrap items-center justify-between gap-3" role="status"><span className="text-[13.5px] text-ink num">กำลังส่ง {items.length - left - count('sending')} จาก {items.length} รายการ อย่าปิดหน้านี้</span><button className="btn" onClick={() => { stop.current = true }}>หยุด</button></div>}
-          {!running && left > 0 && (
-            <section className="panel panel-pad space-y-3 !border-attention" role="alert">
-              <div>
-                <h2 className="section-title text-attention">{pause === 'token' ? 'หยุดส่งชั่วคราว token หมดอายุ' : pause === 'fails' ? 'หยุดส่งชั่วคราว ปลายทางมีปัญหา' : 'หยุดส่งไว้'}</h2>
-                <p className="mt-1 text-[13px] text-ink num">{pause === 'token' ? 'วาง token ใหม่แล้วส่งต่อได้เลย ' : pause === 'fails' ? 'ดูสาเหตุในตารางก่อนส่งต่อ ' : ''}เหลือ {left} รายการ รายการที่สำเร็จแล้วจะไม่ถูกส่งซ้ำ</p>
+          <AnimatePresence>{sent && <ProgressRail key="prog" items={items} mode={mode} etaSec={eta} onStop={() => { stop.current = true }} />}</AnimatePresence>
+
+          {rows.length > 0 && (
+            <section className="mt-7" aria-label="รายชื่อ">
+              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="cr-d text-[20px]">รายชื่อ</h2>
+                <p className="cr-mut text-[13px]">ทุกรายการบันทึกชื่อผู้ส่งและ IP ในประวัติการใช้งาน ไม่มี token</p>
               </div>
-              <TokenField id="lms-token2" label={pause === 'token' ? 'Token ใหม่' : 'Token ของ VMP'} value={token} onChange={setToken} now={now} />
-              <button className="btn-primary" disabled={!tokenOk} onClick={() => void run(items.map(i => ({ ...i })), token)}>ส่งต่ออีก {left} รายการ</button>
+              <div role="list">{view.map((v, i) => <RiderRow key={v.r.id} v={v} items={byRow.get(v.r.id) ?? NONE} bus={bus} order={i} locked={!!sent} running={running} onBu={onBu} onRemove={onRemove} onRetry={onRetry} />)}</div>
             </section>
           )}
-          <section className="panel panel-pad">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="section-title">ผลการส่ง</h2>
-              <p className="flex flex-wrap gap-x-4 text-[13px] num" data-testid="lms-count"><span className="text-ok">สำเร็จ {count('ok')}</span><span className={count('fail') ? 'text-danger' : 'text-muted'}>ไม่สำเร็จ {count('fail')}</span>{count('unknown') > 0 && <span className="text-attention">ไม่ทราบผล {count('unknown')}</span>}<span className="text-muted">รอส่ง {left + count('sending')}</span></p>
-            </div>
-            <div className="relative overflow-x-auto">
-              <table className="w-full sm:min-w-[760px] text-[13px]">
-                <thead className="bg-sunken"><tr><th scope="col" className={th}>Rider ID</th><th scope="col" className={`${th} hidden sm:table-cell`}>BU</th><th scope="col" className={th}>หลักสูตร</th><th scope="col" className={th}><span className="sr-only">จัดการ</span></th></tr></thead>
-                <tbody>{groups.map(g => (
-                  <tr key={`${g[0].refId}|${g[0].bu}`} className="border-b border-line">
-                    <th scope="row" className={`${td} break-all text-left font-mono font-medium text-ink`}>{g[0].refId}<span className="block break-normal font-sans text-[12px] font-normal text-muted sm:hidden">{g[0].bu}</span></th>
-                    <td className={`${td} hidden whitespace-nowrap sm:table-cell`}>{g[0].bu}</td>
-                    <td className={td}><div className="space-y-1.5">{g.map(i => <div key={i.id} className="flex flex-wrap items-start gap-x-3 gap-y-0.5 sm:flex-nowrap"><span className="w-full sm:w-80 sm:shrink-0"><CourseName c={i.course} /></span><span className="shrink-0"><Badge cls={STATE[i.state].cls}>{STATE[i.state].label}</Badge></span>{i.note && <span className="min-w-0 break-words text-[12.5px] text-muted">{i.note}</span>}</div>)}</div></td>
-                    <td className={`${td} text-right`}>{!running && g.some(i => i.state === 'fail' || i.state === 'unknown') && <button className="btn" aria-label={`ส่ง ${g[0].refId} ใหม่`} onClick={() => void retry(g[0].refId, g[0].bu)}>ส่งใหม่</button>}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[12.5px] text-muted">บันทึกในประวัติการใช้งานทีละรายการ พร้อมชื่อผู้ส่งและ IP ไม่มี token</p>
-              <button className="btn" onClick={reset} disabled={running}>เริ่มชุดใหม่</button>
-            </div>
-          </section>
         </div>
-      )}
+      </MotionConfig>
     </AppShell>
   )
 }

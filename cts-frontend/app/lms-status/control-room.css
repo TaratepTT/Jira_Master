@@ -1,0 +1,164 @@
+/* Control-room look, trial on the LMS page only. While the page is open, <html> has .cr-page and the app's
+   own colour tokens are swapped, so the sidebar, dialogs and toasts match. Remove the class and nothing remains. */
+html.cr-page {
+  --paper: #dce7e3; --surface: #eff6f3; --sunken: #cfddd8; --ink: #0b2a32; --muted: #3a5c62; --faint: #43666c;
+  --line: #bdd0cb; --line-strong: #93afab; --accent: #0b5e6b; --accent-strong: #08464f; --accent-soft: #c6dedb; --on-accent: #ffffff;
+  --attention: #8a5200; --attention-soft: #f7e6c4; --danger: #b32a22; --danger-soft: #f6d9d5; --ok: #0d6b45; --ok-soft: #cbe9d9;
+  --sidebar: #e8f1ed; --ring: rgba(11, 94, 107, 0.25);
+  --cr-desk: #f6faf8; --cr-map: #eaf2ef; --cr-bed: #b2c7c4; --cr-well: #ffffff; --cr-well-line: #93afab; --cr-stop-on: #ffffff;
+  --cr-prog: #ffffff; --cr-pbed: #cfddd8; --cr-btn: #cfe0dc; --cr-btn-h: #bcd3ce; --cr-now: #fff2cf; --cr-alert: #b32a22; --cr-alert-ink: #ffffff;
+  --cr-l0: #b45309; --cr-l1: #00728f; --cr-l2: #3558c8; --cr-l3: #ab2a88; --cr-l4: #7540c8; --cr-l5: #80561d; --cr-l6: #6d6400;
+}
+html.cr-page.dark {
+  --paper: #0b2a32; --surface: #123b44; --sunken: #08222a; --ink: #eef5f0; --muted: #a6c3c3; --faint: #8fb0b1;
+  --line: #1c4a53; --line-strong: #356a72; --accent: #ffc247; --accent-strong: #ffd57f; --accent-soft: #1f515b; --on-accent: #0b2a32;
+  --attention: #ffc247; --attention-soft: #46401f; --danger: #ff8579; --danger-soft: #4b2c30; --ok: #72e6ab; --ok-soft: #14493f;
+  --sidebar: #0b2a32; --ring: rgba(255, 194, 71, 0.3);
+  --cr-desk: #123b44; --cr-map: #0f333b; --cr-bed: #28545d; --cr-well: #08222a; --cr-well-line: #2a5b64; --cr-stop-on: #eef5f0;
+  --cr-prog: #184a54; --cr-pbed: #08222a; --cr-btn: #1f515b; --cr-btn-h: #2c6772; --cr-now: #184a54; --cr-alert: #ff6b5e; --cr-alert-ink: #2b0906;
+  --cr-l0: #ff9f4a; --cr-l1: #5fd0f0; --cr-l2: #93b6ff; --cr-l3: #f08fd6; --cr-l4: #c7a6ff; --cr-l5: #e2bd8c; --cr-l6: #f2e27a;
+}
+
+.cr { container-type: inline-size; font-family: 'IBM Plex Sans Thai Looped', var(--font-sans), sans-serif; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.cr-d { font-family: 'Chakra Petch', var(--font-sans), sans-serif; font-weight: 600; }
+.cr-mut { color: var(--muted); }
+.cr h1 { margin: 0; font-size: 32px; line-height: 1.4; }
+
+/* desk: token signal, date, file */
+.cr-desk { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.3fr); background: var(--cr-desk); border-radius: 4px 4px 0 0; border-bottom: 3px solid var(--paper); }
+.cr-desk > * { min-width: 0; padding: 20px 22px; }
+.cr-desk > * + * { border-left: 3px solid var(--paper); }
+.cr-in { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--cr-well); color: var(--ink); box-shadow: inset 0 0 0 1px var(--cr-well-line); outline: 0; transition: box-shadow 0.2s; }
+textarea.cr-in { height: auto; padding: 8px 12px; }
+.cr-in:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.cr-in:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.dark .cr-in { color-scheme: dark; }
+.cr-mast { display: flex; flex: none; flex-direction: column; gap: 7px; padding: 9px; border-radius: 22px; background: #061a20; }
+.cr-lamp { width: 22px; height: 22px; border-radius: 50%; background: #1d434b; transition: background 0.35s, box-shadow 0.35s; animation: cr-lamptest 1.3s both; }
+.cr-lamp:nth-child(2) { animation-delay: 0.18s; }
+.cr-lamp:nth-child(3) { animation-delay: 0.36s; }
+.cr-lamp.r.on { background: #ff6b5e; box-shadow: 0 0 0 4px #ff6b5e40, 0 0 26px #ff6b5e; animation: cr-blink 0.9s infinite; }
+.cr-lamp.a.on { background: #ffc247; box-shadow: 0 0 0 4px #ffc24738, 0 0 24px #ffc247b0; }
+.cr-lamp.g.on { background: #72e6ab; box-shadow: 0 0 0 4px #72e6ab30, 0 0 24px #72e6ab90; }
+@keyframes cr-lamptest { 0%, 100% { filter: none; } 30%, 65% { filter: brightness(3); } }
+@keyframes cr-blink { 50% { opacity: 0.35; } }
+.cr-drop { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 84px; padding: 12px 18px; border: 2px dashed var(--line-strong); border-radius: 3px; cursor: pointer; transition: background 0.25s, border-color 0.25s, transform 0.25s; }
+.cr-drop:hover, .cr-drop.over { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
+.cr-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cr-drop.has { border-style: solid; border-color: var(--ok); animation: cr-accept 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.cr-drop.lock { cursor: default; pointer-events: none; }
+@keyframes cr-accept { 40% { transform: scale(0.97); } }
+
+/* buttons */
+.cr-btn { height: 36px; padding: 0 14px; border-radius: 4px; background: var(--cr-btn); color: var(--ink); font-weight: 600; white-space: nowrap; transition: background 0.2s, transform 0.12s; }
+.cr-btn:hover { background: var(--cr-btn-h); }
+.cr-btn:active { transform: translateY(2px) scale(0.98); }
+.cr-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.cr-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cr-go { position: relative; overflow: hidden; min-height: 52px; padding: 8px 26px; border-radius: 4px; background: #ffc247; color: #0b2a32; box-shadow: 0 5px 0 #a87510; transition: transform 0.12s, box-shadow 0.12s, background 0.3s; }
+.cr-go:not(:disabled)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, #ffffffa0 50%, transparent 65%); transform: translateX(-100%); }
+.cr-go:not(:disabled):hover::after { transform: translateX(100%); transition: transform 0.7s; }
+.cr-go:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a87510; }
+.cr-go:disabled { background: var(--cr-btn); color: var(--muted); box-shadow: 0 5px 0 var(--line); cursor: not-allowed; }
+
+/* BU picker (Radix, opens in a portal) */
+.cr-sel { display: flex; width: 100%; height: 36px; align-items: center; gap: 9px; padding: 0 12px; border-radius: 3px; background: var(--cr-well); color: var(--ink); box-shadow: inset 0 0 0 1px var(--cr-well-line); font-size: 14px; transition: box-shadow 0.2s; }
+.cr-sel:hover:not([data-disabled]) { box-shadow: inset 0 0 0 1px var(--muted); }
+.cr-sel[data-empty] { box-shadow: inset 0 0 0 2px var(--danger); }
+.cr-sel[data-disabled] { background: transparent; box-shadow: none; padding-left: 0; cursor: default; }
+.cr-sel[data-disabled] .cr-caret { display: none; }
+.cr-caret { margin-left: auto; transition: transform 0.25s; }
+.cr-sel[data-state='open'] .cr-caret { transform: rotate(180deg); }
+.cr-dot { width: 10px; height: 14px; flex: none; border-radius: 3px 5px 5px 3px; }
+.cr-menu { z-index: 80; min-width: var(--radix-select-trigger-width); max-height: var(--radix-select-content-available-height); overflow: hidden; border-radius: 4px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -10px #0008; font-family: 'IBM Plex Sans Thai Looped', var(--font-sans), sans-serif; transform-origin: var(--radix-select-content-transform-origin); animation: cr-menu 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes cr-menu { from { opacity: 0; transform: scaleY(0.7); } }
+.cr-opt { display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; font-size: 14px; outline: 0; cursor: pointer; user-select: none; }
+.cr-opt[data-highlighted] { background: var(--accent-soft); }
+.cr-opt[data-state='checked'] { font-weight: 600; }
+
+/* map */
+.cr-map { background: var(--cr-map); border-radius: 0 0 4px 4px; padding: 20px 22px 22px; }
+.cr-field { display: grid; grid-template-columns: minmax(0, 1fr) 104px 148px; padding-top: 18px; transition: filter 0.5s; }
+.cr-field.halt { filter: saturate(0.25) brightness(0.86); }
+.cr-line { display: grid; grid-template-columns: 104px 96px minmax(0, 1fr); height: 78px; transition: opacity 0.5s; }
+.cr-line.off { opacity: 0.42; }
+.cr-name { padding-top: 12px; font-size: 16px; line-height: 1.3; }
+.cr-name .cr-mut { font-size: 12px; line-height: 1.5; }
+.cr-rail { position: relative; height: 78px; }
+.cr-bed, .cr-lit { position: absolute; top: 25px; right: 0; left: 0; height: 6px; transform-origin: 0 0; }
+.cr-bed { left: -96px; background: var(--cr-bed); }
+.cr-stop { position: absolute; top: 16px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 5px solid var(--cr-bed); background: var(--cr-map); transition: border-color 0.3s, background 0.3s; }
+.cr-ring { position: absolute; inset: -5px; border: 3px solid; border-radius: 50%; opacity: 0; animation: cr-ring 0.8s ease-out; }
+@keyframes cr-ring { from { opacity: 1; transform: scale(0.8); } to { opacity: 0; transform: scale(2.6); } }
+.cr-sname { position: absolute; top: 43px; width: 236px; margin-left: -118px; text-align: center; font-size: 11.5px; line-height: 1.35; }
+.cr-car { position: absolute; top: 28px; width: 0; height: 0; }
+.cr-car i { position: absolute; top: -13px; left: -9px; width: 18px; height: 26px; border-radius: 5px 9px 9px 5px; border: 3px solid var(--cr-map); transition: background 0.3s; }
+.cr-car b { position: absolute; bottom: 15px; left: 0; padding: 0 7px; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 20px; white-space: nowrap; transform: translateX(-50%); }
+.cr-conn { display: block; width: 104px; overflow: visible; }
+.cr-fly { animation: cr-fly 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.35s both; }
+@keyframes cr-fly { from { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+.cr-term { align-self: center; padding: 18px 0 18px 18px; border-left: 6px solid var(--ink); transition: border-color 0.4s; }
+.cr-term.done { border-color: var(--ok); }
+.cr-odo { display: flex; height: 64px; font-size: 60px; line-height: 64px; }
+.cr-odo > span { width: 0.62em; height: 64px; overflow: hidden; }
+.cr-odo > span > span { display: block; white-space: pre-line; }
+
+/* progress line: stays on screen while the list scrolls */
+.cr-prog { position: sticky; top: 0; bottom: 0; z-index: 20; margin-top: 3px; padding: 14px 22px 20px; background: var(--cr-prog); box-shadow: 0 0 0 3px var(--paper); }
+.cr-pct { min-width: 2.3em; text-align: right; font-size: 42px; line-height: 1.1; }
+.cr-pline { position: relative; height: 12px; margin: 22px 12px 0 0; background: var(--cr-pbed); }
+.cr-pfill { position: absolute; inset: 0 auto 0 0; overflow: hidden; background: #ffc247; transition: background 0.4s; }
+.cr-pfill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #fff9 50%, transparent 70%); transform: translateX(-100%); }
+.cr-prog.run .cr-pfill::after { animation: cr-sweep 1.1s linear infinite; }
+@keyframes cr-sweep { to { transform: translateX(100%); } }
+.cr-prog.stop .cr-pfill { background: #ff6b5e; }
+.cr-prog.end .cr-pfill { background: #35b980; }
+.cr-pcar { position: absolute; top: -10px; width: 44px; height: 32px; margin-left: -36px; border-radius: 6px 16px 16px 6px; border: 4px solid var(--cr-prog); background: var(--ink); }
+.cr-pcar::before { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 8px; border-radius: 2px 5px 2px 2px; background: var(--cr-prog); }
+.cr-pcar::after { content: ''; position: absolute; top: 5px; right: 18px; left: 5px; height: 8px; border-radius: 2px; background: var(--cr-prog); }
+.cr-prog.run .cr-pcar { animation: cr-rumble 0.28s linear infinite; }
+@keyframes cr-rumble { 50% { transform: translateY(-1.5px); } }
+.cr-pbad { position: absolute; top: -3px; width: 5px; height: 18px; margin-left: -3px; background: #e5483b; animation: cr-pop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes cr-pop { from { transform: scale(0); } }
+
+/* notices + list */
+.cr-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 12px; padding: 14px 18px; border-radius: 3px; background: var(--cr-alert); color: var(--cr-alert-ink); }
+.cr-lost { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; padding: 12px 16px; border: 2px dashed var(--attention); border-radius: 3px; }
+.cr-row { display: grid; grid-template-columns: 64px 116px 168px minmax(0, 1fr) 84px; gap: 0 16px; align-items: start; padding: 12px 8px; border-bottom: 1px solid var(--line); transition: background 0.3s; content-visibility: auto; contain-intrinsic-size: auto 72px; }
+.cr-row.now { background: var(--cr-now); }
+.cr-row.in { animation: cr-rowin 0.45s both; }
+@keyframes cr-rowin { from { opacity: 0; transform: translateX(-18px); } }
+.cr-cs { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cr-cs + .cr-cs { margin-top: 8px; }
+.cr-flap { flex: none; width: 92px; height: 26px; border-radius: 3px; background: linear-gradient(#1b4a54 48%, #0b2a32 48%, #0b2a32 54%, #163f48 54%); color: #c3d8d6; text-align: center; font-size: 13px; font-weight: 600; line-height: 26px; }
+.cr-flap:not(.wait) { animation: cr-flip 0.4s; }
+.cr-flap.sending { color: #ffc247; }
+.cr-flap.ok { color: #72e6ab; }
+.cr-flap.fail { color: #ffa69d; }
+.cr-flap.unknown { color: #ffd98c; }
+@keyframes cr-flip { from { transform: perspective(200px) rotateX(-90deg); } }
+
+@container (max-width: 860px) {
+  .cr h1 { font-size: 26px; }
+  .cr-desk { grid-template-columns: minmax(0, 1fr); }
+  .cr-desk > * + * { border-top: 3px solid var(--paper); border-left: 0; }
+  .cr-desk > *, .cr-map { padding: 16px; }
+  .cr-field { grid-template-columns: minmax(0, 1fr); }
+  .cr-conn, .cr-sname { display: none; }
+  .cr-term { order: -1; margin-bottom: 12px; padding: 4px 0 4px 14px; }
+  .cr-line { grid-template-columns: 80px 88px minmax(0, 1fr); height: 60px; }
+  .cr-rail { height: 60px; }
+  .cr-name { font-size: 12.5px; }
+  .cr-bed { left: -88px; }
+  .cr-prog { padding: 10px 16px 16px; }
+  .cr-pct { font-size: 28px; }
+  .cr-row { grid-template-columns: minmax(0, 1fr) 160px; gap: 8px 12px; }
+  .cr-row > :first-child { display: none; }
+  .cr-row > :nth-child(4), .cr-row > :nth-child(5) { grid-column: 1 / -1; }
+  .cr-row > :nth-child(5):empty { display: none; }
+}
+@media (max-width: 1023px) { .cr-prog { top: 48px; } } /* below the app's top bar */
+@media (prefers-reduced-motion: reduce) {
+  .cr *, .cr *::before, .cr *::after, .cr-menu { animation: none !important; transition-duration: 0.01s !important; }
+  .cr-fly { display: none; }
+}
