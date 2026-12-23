@@ -15,6 +15,7 @@ const ACTIONS: Array<{ value: string; label: string; cls: string }> = [
   { value: 'report.refresh',       label: 'รีเฟรชจาก Jira',        cls: 'bg-sunken text-ink' },
   { value: 'report.delete',        label: 'ลบ report',             cls: 'bg-danger-soft text-danger' },
   { value: 'order.status.send',    label: 'อัปเดตสถานะ order',    cls: 'bg-accent-soft text-accent' },
+  { value: 'lms.status.send',      label: 'อัปเดตผลอบรม LMS',     cls: 'bg-accent-soft text-accent' },
   { value: 'report.tickets.remove', label: 'ลบ ticket ออกจาก report', cls: 'bg-danger-soft text-danger' },
   { value: 'report.tickets.restore', label: 'กู้คืน ticket เข้า report', cls: 'bg-sunken text-ink' },
   { value: 'report.restore',       label: 'กู้คืน report',         cls: 'bg-sunken text-ink' },

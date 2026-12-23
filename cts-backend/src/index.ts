@@ -22,6 +22,7 @@ import playbooksRouter from './routes/playbooks.js'
 import hooksRouter from './routes/hooks.js'
 import { startTicketWatcher } from './lib/watcher.js'
 import orderStatusRouter from './routes/orderStatus.js'
+import lmsStatusRouter from './routes/lmsStatus.js'
 import systemRouter from './routes/system.js'
 import { startKeepAwake, startTokenReminder } from './lib/system.js'
 import { startBackupSchedule } from './lib/backup.js'
@@ -139,6 +140,7 @@ app.use('/api/views', requireAuth, viewsRouter)
 app.use('/api/settings', requireAuth, settingsRouter)
 app.use('/api/playbooks', requireAuth, withUserJira, playbooksRouter)
 app.use('/api/order-status', requireAuth, orderStatusRouter) // any signed-in user; every send is audited with the caller's IP
+app.use('/api/lms-status', requireAuth, requireRole('admin'), lmsStatusRouter) // sends training results to VMP; audited per rider and course
 app.use('/api/admin/system', requireAuth, requireRole('admin'), systemRouter)
 app.use('/api/admin',   requireAuth, requireRole('admin'), adminRouter)
 app.use('/api/insights', requireAuth, insightsRouter) // GET = any user, POST = editor/admin (checked inside)

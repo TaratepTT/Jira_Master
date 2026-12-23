@@ -679,3 +679,25 @@ export interface OrderStatusResult { ok: boolean; status: number; ms: number; re
 export async function sendOrderStatus(v: OrderStatusInput): Promise<OrderStatusResult> {
   const { data } = await api.post('/api/order-status', v, { validateStatus: s => s === 200 || s === 502 }); return data
 }
+
+// ── อัปเดตผลอบรม LMS (admin): one request = one rider + one course ──
+export interface LmsCourse { id: number; code: string; title: string }
+export interface LmsBu { bu: string; courses: LmsCourse[] }
+export interface LmsImportRow { row: number; refId: string; buText: string; bu: string | null; problem: string | null }
+export interface LmsSendInput { token: string; refId: string; bu: string; courseId: number; completedAt: string; reason: string; batchId: string }
+export interface LmsSendResult { ok: boolean; tokenExpired?: boolean; unknown?: boolean; status: number; ms: number; response: string; error?: string }
+export async function getLmsConfig(): Promise<{ maxRows: number; bus: LmsBu[] }> {
+  const { data } = await api.get('/api/lms-status/config'); return data
+}
+export async function parseLmsFile(file: File): Promise<LmsImportRow[]> {
+  const form = new FormData(); form.append('file', file)
+  const { data } = await api.post('/api/lms-status/parse', form, { headers: { 'Content-Type': 'multipart/form-data' } }); return data.rows
+}
+export async function downloadLmsTemplate(): Promise<void> {
+  const { data } = await api.get('/api/lms-status/template', { responseType: 'blob' })
+  const url = URL.createObjectURL(data as Blob), a = document.createElement('a')
+  a.href = url; a.download = 'lms-riders.xlsx'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url)
+}
+export async function sendLmsStatus(v: LmsSendInput): Promise<LmsSendResult> {
+  const { data } = await api.post('/api/lms-status/send', v); return data
+}

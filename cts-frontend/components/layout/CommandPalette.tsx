@@ -77,6 +77,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { kind: 'page', id: 'p-order', title: 'อัปเดตสถานะ order', sub: 'create-order-status-update', run: () => go('/order-status') },
       { kind: 'page', id: 'p-account', title: 'บัญชีของฉัน', sub: 'รหัสผ่าน และการเชื่อมบัญชี Jira', run: () => go('/account') },
       ...(isAdmin ? [
+        { kind: 'page' as const, id: 'p-lms', title: 'อัปเดตผลอบรม LMS', sub: 'ส่งผลเรียนของไรเดอร์เข้า VMP', run: () => go('/lms-status') },
         { kind: 'page' as const, id: 'p-users', title: 'ผู้ใช้', sub: 'อนุมัติและกำหนดสิทธิ์', run: () => go('/admin/users') },
         { kind: 'page' as const, id: 'p-audit', title: 'ประวัติการใช้งาน', sub: 'audit log', run: () => go('/admin/audit') },
         { kind: 'page' as const, id: 'p-system', title: 'สถานะระบบ', sub: 'สำรองข้อมูล ถังขยะ กู้คืน report', run: () => go('/admin/system') },

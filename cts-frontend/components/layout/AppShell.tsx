@@ -26,6 +26,7 @@ const ICON: Record<string, string> = {
   close: 'M6 18L18 6M6 6l12 12',
   back: 'M15.75 19.5L8.25 12l7.5-7.5',
   pulse: 'M3.75 12h3l2.25-6 4.5 12 2.25-6h4.5',
+  course: 'M4.26 10.147a60.438 60.438 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.636 50.636 0 00-2.658-.813A59.906 59.906 0 0112 3.493a59.903 59.903 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0112 13.489a50.702 50.702 0 017.74-3.342',
   send: 'M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5',
 }
 export function Icon({ name, className = 'h-4 w-4' }: { name: keyof typeof ICON | string; className?: string }) {
@@ -91,6 +92,7 @@ export function AppNav() {
       { href: '/order-status', label: 'อัปเดตสถานะ order', icon: 'send', match: p => p.startsWith('/order-status'), show: true },
     ] },
     { label: 'ผู้ดูแลระบบ', items: [
+      { href: '/lms-status', label: 'อัปเดตผลอบรม LMS', icon: 'course', match: p => p.startsWith('/lms-status'), show: isAdmin },
       { href: '/admin/users', label: 'ผู้ใช้', icon: 'users', match: p => p.startsWith('/admin/users'), show: isAdmin },
       { href: '/admin/audit', label: 'ประวัติการใช้งาน', icon: 'audit', match: p => p.startsWith('/admin/audit'), show: isAdmin },
       { href: '/admin/system', label: 'สถานะระบบ', icon: 'pulse', match: p => p.startsWith('/admin/system'), show: isAdmin },
