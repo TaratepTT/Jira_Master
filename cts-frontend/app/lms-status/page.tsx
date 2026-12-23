@@ -40,6 +40,10 @@ const STATE: Record<ItemState, { label: string; cls: string }> = {
 }
 const Badge = ({ cls, children }: { cls: string; children: React.ReactNode }) => <span className={`inline-block rounded px-1.5 py-0.5 text-[12px] font-medium leading-tight ${cls}`}>{children}</span>
 
+const CourseName = ({ c }: { c: LmsCourse }) => (
+  <span className="block min-w-0 leading-snug"><span className="block text-ink">{c.title}</span><span className="block text-[12px] text-muted">ID {c.id}, รหัส {c.code}</span></span>
+)
+
 function TokenField({ id, label, value, onChange, now }: { id: string; label: string; value: string; onChange: (v: string) => void; now: number }) {
   const exp = tokenExp(value)
   const left = typeof exp === 'number' ? Math.floor((exp - now) / 1000) : null
@@ -70,7 +74,6 @@ export default function LmsStatusPage() {
   const [step, setStep] = useState<Step>('input')
   const [token, setToken] = useState('')
   const [when, setWhen] = useState('')
-  const [reason, setReason] = useState('')
   const [file, setFile] = useState<{ name: string; rows: LmsImportRow[] } | null>(null)
   const [reading, setReading] = useState(false)
   const [drag, setDrag] = useState(false)
@@ -167,7 +170,7 @@ export default function LmsStatusPage() {
       if (stop.current) { why = 'user'; break }
       put(it, { state: 'sending', note: '' })
       try {
-        const r = await sendLmsStatus({ token: cleanToken(tk), refId: it.refId, bu: it.bu, courseId: it.course.id, completedAt: toApi(when), reason: reason.trim(), batchId: batch.current })
+        const r = await sendLmsStatus({ token: cleanToken(tk), refId: it.refId, bu: it.bu, courseId: it.course.id, completedAt: toApi(when), batchId: batch.current })
         if (r.tokenExpired) { put(it, { state: 'wait', note: '' }); why = 'token'; break }
         const note = [r.status ? `HTTP ${r.status}` : '', r.error ?? '', r.ok ? '' : r.response.slice(0, 300)].filter(Boolean).join(' ')
         put(it, { state: r.ok ? 'ok' : r.unknown ? 'unknown' : 'fail', note })
@@ -244,15 +247,10 @@ export default function LmsStatusPage() {
               <p className={`mt-1 text-[12.5px] ${future ? 'text-attention' : 'text-muted'}`}>{future ? 'วันเวลานี้ยังมาไม่ถึง ตรวจอีกครั้ง' : 'ใช้ค่าเดียวกันทุกคนในไฟล์'}</p>
             </div>
             <div>
-              <label htmlFor="lms-reason" className="mb-1 block text-[13px] font-medium text-ink">เลข ticket หรือเหตุผล <span className="font-normal text-muted">(ไม่บังคับ)</span></label>
-              <input id="lms-reason" className="field" maxLength={200} value={reason} onChange={e => setReason(e.target.value)} placeholder="CTS-12345 ไรเดอร์เดิมก่อนมี API sync" />
-              <p className="mt-1 text-[12.5px] text-muted">เก็บในประวัติการใช้งานของ CTS ไม่ส่งไป VMP</p>
-            </div>
-            <div>
               <h2 className="mb-1 text-[13px] font-medium text-ink">BU ที่ใช้ในไฟล์ได้</h2>
               <table className="w-full text-[13px]">
                 <thead><tr className="border-b border-line bg-sunken"><th scope="col" className={th}>BU</th><th scope="col" className={th}>หลักสูตรที่จะยิง</th></tr></thead>
-                <tbody>{bus.map(b => <tr key={b.bu} className="border-b border-line"><th scope="row" className={`${td} whitespace-nowrap text-left font-medium text-ink`}>{b.bu}</th><td className={`${td} text-muted`}>{b.courses.map(c => <span key={c.id} className="block" title={c.title}>{c.id} {c.code}</span>)}</td></tr>)}</tbody>
+                <tbody>{bus.map(b => <tr key={b.bu} className="border-b border-line"><th scope="row" className={`${td} whitespace-nowrap text-left font-medium text-ink`}>{b.bu}</th><td className={td}><div className="space-y-2">{b.courses.map(c => <CourseName key={c.id} c={c} />)}</div></td></tr>)}</tbody>
               </table>
             </div>
           </section>
@@ -307,7 +305,7 @@ export default function LmsStatusPage() {
               </div>
             )}
             <div className="relative max-h-[60vh] overflow-auto">
-              <table className="w-full min-w-[720px] text-[13px]">
+              <table className="w-full min-w-[860px] text-[13px]">
                 <thead className="sticky top-0 z-10 bg-sunken"><tr><th scope="col" className={th}>แถว</th><th scope="col" className={th}>Rider ID</th><th scope="col" className={th}>BU</th><th scope="col" className={th}>หลักสูตรที่จะยิง</th><th scope="col" className={th}>ผลตรวจ</th><th scope="col" className={th}><span className="sr-only">จัดการ</span></th></tr></thead>
                 <tbody>{view.map(({ r, send, msg, cls, need }) => (
                   <tr key={r.id} className="border-b border-line">
@@ -318,7 +316,7 @@ export default function LmsStatusPage() {
                         <option value="" disabled>เลือก BU</option>{bus.map(b => <option key={b.bu}>{b.bu}</option>)}
                       </select>
                     </td>
-                    <td className={`${td} text-ink`}>{send.length ? send.map(c => <span key={c.id} className="block" title={c.title}>{c.id} {c.code}</span>) : <span className="text-muted">{need ? 'ยังไม่รู้' : 'ไม่ส่ง'}</span>}</td>
+                    <td className={`${td} text-ink`}>{send.length ? <div className="space-y-2">{send.map(c => <CourseName key={c.id} c={c} />)}</div> : <span className="text-muted">{need ? 'ยังไม่รู้' : 'ไม่ส่ง'}</span>}</td>
                     <td className={td}><Badge cls={cls}>{msg}</Badge></td>
                     <td className={`${td} text-right`}><button className="btn-quiet" aria-label={`เอาแถว ${r.row} ออก`} onClick={() => setRows(p => p.filter(x => x.id !== r.id))}>เอาออก</button></td>
                   </tr>
@@ -365,13 +363,13 @@ export default function LmsStatusPage() {
               <p className="flex flex-wrap gap-x-4 text-[13px] num" data-testid="lms-count"><span className="text-ok">สำเร็จ {count('ok')}</span><span className={count('fail') ? 'text-danger' : 'text-muted'}>ไม่สำเร็จ {count('fail')}</span>{count('unknown') > 0 && <span className="text-attention">ไม่ทราบผล {count('unknown')}</span>}<span className="text-muted">รอส่ง {left + count('sending')}</span></p>
             </div>
             <div className="relative overflow-x-auto">
-              <table className="w-full sm:min-w-[640px] text-[13px]">
+              <table className="w-full sm:min-w-[760px] text-[13px]">
                 <thead className="bg-sunken"><tr><th scope="col" className={th}>Rider ID</th><th scope="col" className={`${th} hidden sm:table-cell`}>BU</th><th scope="col" className={th}>หลักสูตร</th><th scope="col" className={th}><span className="sr-only">จัดการ</span></th></tr></thead>
                 <tbody>{groups.map(g => (
                   <tr key={`${g[0].refId}|${g[0].bu}`} className="border-b border-line">
                     <th scope="row" className={`${td} break-all text-left font-mono font-medium text-ink`}>{g[0].refId}<span className="block break-normal font-sans text-[12px] font-normal text-muted sm:hidden">{g[0].bu}</span></th>
                     <td className={`${td} hidden whitespace-nowrap sm:table-cell`}>{g[0].bu}</td>
-                    <td className={td}><div className="space-y-1.5">{g.map(i => <div key={i.id} className="flex flex-wrap items-start gap-x-3 gap-y-0.5 sm:flex-nowrap"><span className="w-28 shrink-0">{i.course.id} {i.course.code}</span><span className="shrink-0"><Badge cls={STATE[i.state].cls}>{STATE[i.state].label}</Badge></span>{i.note && <span className="min-w-0 break-words text-[12.5px] text-muted">{i.note}</span>}</div>)}</div></td>
+                    <td className={td}><div className="space-y-1.5">{g.map(i => <div key={i.id} className="flex flex-wrap items-start gap-x-3 gap-y-0.5 sm:flex-nowrap"><span className="w-full sm:w-80 sm:shrink-0"><CourseName c={i.course} /></span><span className="shrink-0"><Badge cls={STATE[i.state].cls}>{STATE[i.state].label}</Badge></span>{i.note && <span className="min-w-0 break-words text-[12.5px] text-muted">{i.note}</span>}</div>)}</div></td>
                     <td className={`${td} text-right`}>{!running && g.some(i => i.state === 'fail' || i.state === 'unknown') && <button className="btn" aria-label={`ส่ง ${g[0].refId} ใหม่`} onClick={() => void retry(g[0].refId, g[0].bu)}>ส่งใหม่</button>}</td>
                   </tr>
                 ))}</tbody>

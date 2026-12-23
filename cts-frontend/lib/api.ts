@@ -684,7 +684,7 @@ export async function sendOrderStatus(v: OrderStatusInput): Promise<OrderStatusR
 export interface LmsCourse { id: number; code: string; title: string }
 export interface LmsBu { bu: string; courses: LmsCourse[] }
 export interface LmsImportRow { row: number; refId: string; buText: string; bu: string | null; problem: string | null }
-export interface LmsSendInput { token: string; refId: string; bu: string; courseId: number; completedAt: string; reason: string; batchId: string }
+export interface LmsSendInput { token: string; refId: string; bu: string; courseId: number; completedAt: string; batchId: string }
 export interface LmsSendResult { ok: boolean; tokenExpired?: boolean; unknown?: boolean; status: number; ms: number; response: string; error?: string }
 export async function getLmsConfig(): Promise<{ maxRows: number; bus: LmsBu[] }> {
   const { data } = await api.get('/api/lms-status/config'); return data
