@@ -61,15 +61,15 @@ export default function AgingPanel({
           </p>
         </div>
         <div className="flex gap-4 text-right">
-          <div><p className="text-xl font-semibold text-ink">{open}</p><p className="text-[11px] text-faint">เปิดค้าง</p></div>
-          <div><p className="text-xl font-semibold text-ink">{avg ? avg.toFixed(1) : '0'}</p><p className="text-[11px] text-faint">อายุเฉลี่ย (วัน)</p></div>
-          <div><p className={`text-xl font-semibold ${over14 ? 'text-attention' : 'text-ink'}`}>{over14}</p><p className="text-[11px] text-faint">เกิน 14 วัน</p></div>
+          <div><p className="text-xl font-semibold text-ink">{open}</p><p className="text-[12px] text-faint">เปิดค้าง</p></div>
+          <div><p className="text-xl font-semibold text-ink">{avg ? avg.toFixed(1) : '0'}</p><p className="text-[12px] text-faint">อายุเฉลี่ย (วัน)</p></div>
+          <div><p className={`text-xl font-semibold ${over14 ? 'text-attention' : 'text-ink'}`}>{over14}</p><p className="text-[12px] text-faint">เกิน 14 วัน</p></div>
         </div>
       </div>
 
       {open === 0 ? (
         <p className="text-sm text-faint py-6 text-center">
-          ไม่มี ticket ที่เปิดค้าง{noDate > 0 ? ` (มี ${noDate} ticket ที่ไม่มีวันสร้าง — ไม่ถูกนับ)` : ''}
+          ไม่มี ticket ที่เปิดค้าง{noDate > 0 ? ` (มี ${noDate} ticket ที่ไม่มีวันสร้าง ไม่ถูกนับ)` : ''}
         </p>
       ) : (
         <>
@@ -90,7 +90,7 @@ export default function AgingPanel({
               <button
                 key={b.id}
                 onClick={() => setBucketFilter(f => (f === b.id ? null : b.id))}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs transition-colors ${
                   bucketFilter === b.id
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-line text-muted hover:bg-sunken'
@@ -107,7 +107,7 @@ export default function AgingPanel({
             {/* Oldest open tickets */}
             <div>
               <p className="text-xs font-semibold text-muted mb-2">
-                ค้างนานที่สุด{bucketFilter ? ` · ${AGE_BUCKETS.find(b => b.id === bucketFilter)?.label}` : ''}
+                ค้างนานที่สุด{bucketFilter ? `, ${AGE_BUCKETS.find(b => b.id === bucketFilter)?.label}` : ''}
               </p>
               <ul className="divide-y divide-line">
                 {list.map(a => (
@@ -121,7 +121,7 @@ export default function AgingPanel({
                         <span className="block text-xs font-medium text-accent">{a.ticket.key}</span>
                         <span className="block truncate text-xs text-muted">{a.ticket.summary || '—'}</span>
                       </span>
-                      <span className={`shrink-0 max-w-[120px] truncate rounded-full px-2 py-0.5 text-[11px] font-medium ${statusBadge(a.ticket.status)}`}>{a.ticket.status}</span>
+                      <span className={`shrink-0 max-w-[120px] truncate rounded-sm px-2 py-0.5 text-[12px] font-medium ${statusBadge(a.ticket.status)}`}>{a.ticket.status}</span>
                     </button>
                   </li>
                 ))}
@@ -155,7 +155,7 @@ export default function AgingPanel({
               </table>
             </div>
           </div>
-          {noDate > 0 && <p className="mt-3 text-[11px] text-faint">มี {noDate} ticket ที่ไม่มีวันสร้าง จึงไม่ถูกนับใน Aging</p>}
+          {noDate > 0 && <p className="mt-3 text-[12px] text-faint">มี {noDate} ticket ที่ไม่มีวันสร้าง จึงไม่ถูกนับใน Aging</p>}
         </>
       )}
     </div>

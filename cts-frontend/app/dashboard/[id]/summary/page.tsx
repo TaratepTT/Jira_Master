@@ -20,10 +20,10 @@ import {
 interface ReportListItem { id: string; name: string; totalTickets: number; createdAt: string }
 
 function Delta({ k }: { k?: CompareKpi }) {
-  if (!k || k.delta === 0) return k ? <span className="text-slate-400">ไม่เปลี่ยน</span> : null
+  if (!k || k.delta === 0) return k ? <span className="text-muted">ไม่เปลี่ยน</span> : null
   const up = k.delta > 0
   const good = k.goodWhen === 'neutral' ? null : (k.goodWhen === 'up') === up
-  const cls = good === null ? 'text-slate-500' : good ? 'text-emerald-700' : 'text-red-700'
+  const cls = good === null ? 'text-muted' : good ? 'text-ok' : 'text-danger'
   const v = k.unit === 'percent' ? `${Math.abs(k.delta).toFixed(1)} จุด` : Math.abs(k.delta).toLocaleString()
   return <span className={cls}>{up ? '▲' : '▼'} {v}</span>
 }
@@ -31,7 +31,7 @@ function Delta({ k }: { k?: CompareKpi }) {
 function Section({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`break-inside-avoid ${className}`}>
-      <h2 className="mb-2 border-b border-slate-300 pb-1 text-[13px] font-semibold text-slate-900">{title}</h2>
+      <h2 className="mb-2 border-b border-line-strong pb-1 text-[14px] text-ink">{title}</h2>
       {children}
     </section>
   )
@@ -91,7 +91,7 @@ export default function ReportSummaryPage() {
     }
   }, [data, asOf])
 
-  if (error) return <div className="min-h-screen bg-white flex items-center justify-center text-red-600">{error}</div>
+  if (error) return <div className="min-h-screen bg-paper flex items-center justify-center text-danger">{error}</div>
   if (!data || !stats) return <div className="min-h-screen bg-paper px-4 py-16"><div className="mx-auto max-w-[900px]"><RoadScene label="กำลังเตรียมหน้าสรุป" /></div></div>
 
   const kpi = (kid: CompareKpi['id']) => cmp?.kpis.find(k => k.id === kid)
@@ -104,19 +104,20 @@ export default function ReportSummaryPage() {
   const fmtDelta = (d?: number) => (d === undefined || d === 0 ? '' : d > 0 ? ` (+${d})` : ` (${d})`)
 
   return (
-    <div className="min-h-screen bg-slate-100 print:bg-white text-slate-800">
+    <div className="min-h-screen bg-paper print:bg-white text-ink">
       {/* Toolbar — not printed */}
-      <div className="print:hidden sticky top-0 z-10 bg-white border-b border-slate-200">
+      <header className="print:hidden asphalt sticky top-0 z-10 border-b-[3px] border-[var(--signal)] bg-sidebar">
         <div className="mx-auto max-w-[210mm] px-4 py-2 flex items-center justify-between gap-3 flex-wrap">
-          <Link href={`/dashboard/${id}`} className="text-sm text-blue-600 hover:underline">← กลับไป Dashboard</Link>
+          <Link href={`/dashboard/${id}`} className="inline-flex min-h-[32px] items-center text-[14px] text-ink hover:underline">กลับไป Dashboard</Link>
           <div className="flex items-center gap-2 text-sm">
-            <label className="text-slate-500">เทียบกับ</label>
+            <label htmlFor="sum-base" className="text-muted">เทียบกับ</label>
             <select
+              id="sum-base"
               value={baseId}
               onChange={e => setBaseId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm max-w-[150px] sm:max-w-[240px]"
+              className="field w-auto max-w-[150px] sm:max-w-[240px]"
             >
-              <option value="">— ไม่เทียบ —</option>
+              <option value="">ไม่เทียบ</option>
               {reports.filter(r => r.id !== id).map(r => (
                 <option key={r.id} value={r.id}>{r.name} ({formatDate(r.createdAt)})</option>
               ))}
@@ -126,26 +127,26 @@ export default function ReportSummaryPage() {
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* The page */}
-      <article className="mx-auto my-6 print:my-0 max-w-[210mm] bg-white shadow print:shadow-none px-5 py-6 sm:px-[12mm] sm:py-[10mm] print:px-[12mm] print:py-[10mm] space-y-5 text-[12px] leading-relaxed">
-        <header className="flex items-end justify-between border-b-2 border-[#006a7a] pb-2">
+      <main className="sheet mx-auto my-6 max-w-[210mm] border border-line bg-white text-ink print:my-0 print:border-0 px-5 py-6 sm:px-[12mm] sm:py-[10mm] print:px-[12mm] print:py-[10mm] space-y-5 text-[12px] leading-relaxed">
+        <header className="flex items-end justify-between border-b-4 border-ink pb-2">
           <div>
-            <p className="text-[12px] text-slate-500">สรุปประจำสัปดาห์ ทีม CTS Tech Support</p>
-            <h1 className="text-xl font-bold text-slate-900">{data.name}</h1>
-            <p className="text-slate-500">
-              {stats.range ? `ticket สร้างระหว่าง ${formatDate(stats.range.from.toISOString())} – ${formatDate(stats.range.to.toISOString())} · ` : ''}
+            <p className="text-[12px] text-muted">สรุปประจำสัปดาห์ ทีม CTS Tech Support</p>
+            <h1 className="text-[24px] leading-tight text-ink">{data.name}</h1>
+            <p className="text-muted">
+              {stats.range ? `ticket สร้างระหว่าง ${formatDate(stats.range.from.toISOString())} – ${formatDate(stats.range.to.toISOString())}, ` : ''}
               ข้อมูล ณ {formatDate(asOf.toISOString())}
             </p>
           </div>
-          {cmp && <p className="text-right text-[11px] text-slate-500">เทียบกับ<br /><span className="font-medium text-slate-700">{cmp.base.name}</span></p>}
+          {cmp && <p className="text-right text-[11px] text-muted">เทียบกับ<br /><span className="font-medium text-ink">{cmp.base.name}</span></p>}
         </header>
 
-        {cmpError && <p className="print:hidden text-xs text-red-600">{cmpError}</p>}
+        {cmpError && <p className="print:hidden text-xs text-danger">{cmpError}</p>}
 
         {/* KPI row */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 print:grid-cols-5">
+        <div className="grid grid-cols-2 gap-y-3 sm:grid-cols-5 print:grid-cols-5">
           {[
             { label: 'Tickets ทั้งหมด', value: total.toLocaleString(), k: kpi('total') },
             { label: 'ปิดแล้ว', value: `${closed} (${closureRate.toFixed(0)}%)`, k: kpi('closureRate') },
@@ -153,9 +154,9 @@ export default function ReportSummaryPage() {
             { label: 'L3 / Investigate', value: l3.toLocaleString(), k: kpi('l3') },
             { label: 'ค้างเกิน 14 วัน', value: stats.over14.toLocaleString() },
           ].map(c => (
-            <div key={c.label} className="rounded-lg border border-slate-200 p-2.5">
-              <p className="text-[11px] text-slate-500">{c.label}</p>
-              <p className="text-lg font-bold text-slate-900">{c.value}</p>
+            <div key={c.label} className="border-l border-line pl-3 pr-2 sm:first:border-l-0 sm:first:pl-0 print:first:border-l-0 print:first:pl-0">
+              <p className="text-[11px] text-muted">{c.label}</p>
+              <p className="display text-[22px] leading-tight text-ink">{c.value}</p>
               {cmp && 'k' in c && <p className="text-[11px]"><Delta k={c.k} /></p>}
             </div>
           ))}
@@ -164,12 +165,12 @@ export default function ReportSummaryPage() {
         {/* Highlights */}
         <Section title="ประเด็นสำคัญ">
           <ul className="list-disc pl-5 space-y-0.5">
-            {cmp && <li>ticket ใหม่ที่ไม่มีใน report ก่อน <strong>{cmp.newTickets.total}</strong> ใบ · หายไปจาก report นี้ {cmp.goneTickets.total} ใบ · เปลี่ยนสถานะ <strong>{cmp.statusChanges.total}</strong> ใบ</li>}
-            <li>ปิดได้ <strong>{closureRate.toFixed(0)}%</strong> ({closed}/{total}){kpi('closureRate') ? <> — <Delta k={kpi('closureRate')} /></> : null}</li>
+            {cmp && <li>ticket ใหม่ที่ไม่มีใน report ก่อน <strong>{cmp.newTickets.total}</strong> ใบ, หายไปจาก report นี้ {cmp.goneTickets.total} ใบ, เปลี่ยนสถานะ <strong>{cmp.statusChanges.total}</strong> ใบ</li>}
+            <li>ปิดได้ <strong>{closureRate.toFixed(0)}%</strong> ({closed}/{total}){kpi('closureRate') ? <> (<Delta k={kpi('closureRate')} />)</> : null}</li>
             {stats.ages.length > 0 && <li>ยังเปิดค้าง {stats.ages.length} ใบ, ค้างเกิน 14 วัน <strong>{stats.over14}</strong> ใบ (นานสุด {stats.ages[0].days} วัน: {stats.ages[0].ticket.key})</li>}
-            {stats.durations.length > 0 && <li>เวลาแก้ไขมัธยฐาน <strong>{fmtDays(median(stats.durations))}</strong> · 90% แก้เสร็จภายใน {fmtDays(percentile(stats.durations, 90))}</li>}
+            {stats.durations.length > 0 && <li>เวลาแก้ไขมัธยฐาน <strong>{fmtDays(median(stats.durations))}</strong>, 90% แก้เสร็จภายใน {fmtDays(percentile(stats.durations, 90))}</li>}
             {stats.topCat[0] && <li>ประเภทที่พบมากที่สุด: <strong>{stats.topCat[0][0]}</strong> {stats.topCat[0][1]} ใบ ({Math.round((stats.topCat[0][1] / total) * 100)}%)</li>}
-            {stats.incomplete > 0 && <li className="text-amber-800">ยังกรอกข้อมูลไม่ครบ {stats.incomplete} ใบ (BU / Type of Issue / Root Cause / Resolution)</li>}
+            {stats.incomplete > 0 && <li className="text-attention">ยังกรอกข้อมูลไม่ครบ {stats.incomplete} ใบ (BU / Type of Issue / Root Cause / Resolution)</li>}
           </ul>
         </Section>
 
@@ -183,9 +184,9 @@ export default function ReportSummaryPage() {
               <table className="w-full">
                 <tbody>
                   {rows.map(([name, n]) => (
-                    <tr key={name} className="border-b border-slate-100">
+                    <tr key={name} className="border-b border-line">
                       <td className="py-0.5 pr-2 truncate max-w-[120px]" title={name}>{name || 'ไม่ระบุ'}</td>
-                      <td className="py-0.5 text-right font-medium whitespace-nowrap">{n}<span className="text-slate-400 font-normal">{fmtDelta(bdRow(bid, name)?.delta)}</span></td>
+                      <td className="py-0.5 text-right font-medium whitespace-nowrap">{n}<span className="text-muted font-normal">{fmtDelta(bdRow(bid, name)?.delta)}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -196,18 +197,18 @@ export default function ReportSummaryPage() {
 
         <div className="grid gap-5 sm:grid-cols-2 print:grid-cols-2">
           <Section title="ticket ที่ค้างนานที่สุด">
-            {stats.ages.length === 0 ? <p className="text-slate-400">ไม่มี ticket ค้าง</p> : (
+            {stats.ages.length === 0 ? <p className="text-muted">ไม่มี ticket ค้าง</p> : (
               <>
-                <p className="text-[11px] text-slate-500 mb-1">
-                  {stats.bucketCounts.map(b => `${b.label} ${b.n}`).join(' · ')}
+                <p className="text-[11px] text-muted mb-1">
+                  {stats.bucketCounts.map(b => `${b.label} ${b.n}`).join(', ')}
                 </p>
                 <table className="w-full">
                   <tbody>
                     {stats.ages.slice(0, 6).map(a => (
-                      <tr key={a.ticket.key} className="border-b border-slate-100 align-top">
+                      <tr key={a.ticket.key} className="border-b border-line align-top">
                         <td className="py-0.5 pr-2 font-semibold whitespace-nowrap">{a.days} วัน</td>
                         <td className="py-0.5 pr-2 whitespace-nowrap">{a.ticket.key}</td>
-                        <td className="py-0.5 text-slate-600 line-clamp-1">{a.ticket.summary}</td>
+                        <td className="py-0.5 text-muted line-clamp-1">{a.ticket.summary}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -216,10 +217,10 @@ export default function ReportSummaryPage() {
             )}
           </Section>
           <Section title="L3 / ต้องติดตาม">
-            {data.aggregations.l3Tickets.length === 0 ? <p className="text-slate-400">ไม่มี</p> : (
+            {data.aggregations.l3Tickets.length === 0 ? <p className="text-muted">ไม่มี</p> : (
               <ul className="space-y-0.5">
                 {data.aggregations.l3Tickets.slice(0, 8).map(t => (
-                  <li key={t.key}><span className="font-medium">{t.key}</span> <span className="text-slate-600">{t.summary ?? t.bu}</span></li>
+                  <li key={t.key}><span className="font-medium">{t.key}</span> <span className="text-muted">{t.summary ?? t.bu}</span></li>
                 ))}
               </ul>
             )}
@@ -227,13 +228,13 @@ export default function ReportSummaryPage() {
         </div>
 
         {insight && insight.result.themes.length > 0 && (
-          <Section title={`Root Cause ที่เกิดซ้ำ (AI · ${formatDate(insight.createdAt)})`}>
-            <p className="mb-1.5 text-slate-700">{insight.result.overview}</p>
+          <Section title={`Root Cause ที่เกิดซ้ำ (AI, ${formatDate(insight.createdAt)})`}>
+            <p className="mb-1.5 text-ink">{insight.result.overview}</p>
             <ol className="list-decimal pl-5 space-y-1">
               {insight.result.themes.slice(0, 5).map(th => (
                 <li key={th.title}>
-                  <strong>{th.title}</strong> ({th.count} ใบ) — {th.description}
-                  {th.suggestedAction && <span className="block text-slate-600">แนวทาง: {th.suggestedAction}</span>}
+                  <strong>{th.title}</strong> ({th.count} ใบ): {th.description}
+                  {th.suggestedAction && <span className="block text-muted">แนวทาง: {th.suggestedAction}</span>}
                 </li>
               ))}
             </ol>
@@ -245,10 +246,10 @@ export default function ReportSummaryPage() {
             <table className="w-full">
               <tbody>
                 {cmp.statusChanges.items.slice(0, 8).map(c => (
-                  <tr key={c.key} className="border-b border-slate-100">
+                  <tr key={c.key} className="border-b border-line">
                     <td className="py-0.5 pr-2 whitespace-nowrap font-medium">{c.key}</td>
-                    <td className="py-0.5 pr-2 whitespace-nowrap text-slate-600">{c.from} → {c.to}</td>
-                    <td className="py-0.5 text-slate-500 line-clamp-1">{c.summary}</td>
+                    <td className="py-0.5 pr-2 whitespace-nowrap text-muted">{c.from} → {c.to}</td>
+                    <td className="py-0.5 text-muted line-clamp-1">{c.summary}</td>
                   </tr>
                 ))}
               </tbody>
@@ -256,11 +257,11 @@ export default function ReportSummaryPage() {
           </Section>
         )}
 
-        <footer className="pt-2 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between">
+        <footer className="pt-2 border-t border-line text-[11px] text-muted flex justify-between">
           <span>สร้างจาก CTS Report Dashboard</span>
           <span>พิมพ์เมื่อ {new Date().toLocaleString('th-TH')}</span>
         </footer>
-      </article>
+      </main>
 
       <style jsx global>{`
         @media print {

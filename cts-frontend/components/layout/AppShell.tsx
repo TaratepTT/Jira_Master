@@ -83,8 +83,8 @@ function LineMenu({ groups, pathname }: { groups: Array<{ label: string; items: 
         const items = g.items.filter(i => i.show)
         if (!items.length) return null
         return (
-          <div key={g.label} className="mb-3">
-            <p className="pb-0.5 pl-11 text-[12px] text-faint">{g.label}</p>
+          <div key={g.label} className="mb-4">
+            <p className="pb-0.5 pl-12 text-[12.5px] text-faint">{g.label}</p>
             <ul>
               {items.map(i => {
                 const active = i.match(pathname)
@@ -122,7 +122,7 @@ export function AppNav() {
 
   const groups: Array<{ label: string; items: NavItem[] }> = [
     { label: 'รายงาน', items: [
-      { href: '/', label: 'รายงาน', match: p => p === '/' || p.startsWith('/dashboard') || p.startsWith('/history'), show: true },
+      { href: '/', label: 'รายงาน', match: p => p === '/' || p.startsWith('/dashboard'), show: true },
       { href: '/jira', label: 'ดึงข้อมูลจาก Jira', match: p => p.startsWith('/jira') || p.startsWith('/upload'), show: canEdit },
       { href: '/compare', label: 'เปรียบเทียบ', match: p => p.startsWith('/compare'), show: true },
     ] },
@@ -147,7 +147,7 @@ export function AppNav() {
           <BrandMark />
           <span className="leading-tight">
             <span className="block display text-[18px] leading-tight text-ink">CTS Report</span>
-            <span className="block text-[11px] text-faint">Support console</span>
+            <span className="block text-[12px] text-faint">ทีม Tech Support</span>
           </span>
         </Link>
       </div>
@@ -156,12 +156,12 @@ export function AppNav() {
         <button
           type="button"
           onClick={openPalette}
-          aria-label="ค้นหา (Ctrl+K)"
+          aria-keyshortcuts="Control+K"
           className="flex h-8 w-full items-center gap-2 rounded-md border border-line-strong bg-[var(--cr-well)] px-2.5 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-muted"
         >
           <Icon name="search" className="h-3.5 w-3.5" />
-          <span className="flex-1 text-left">ค้นหา ticket หรือหน้า</span>
-          <kbd className="key rounded border border-line px-1 text-[10.5px]">Ctrl K</kbd>
+          <span className="flex-1 whitespace-nowrap text-left">ค้นหา ticket</span>
+          <kbd className="key whitespace-nowrap rounded border border-line px-1 text-[12px]">Ctrl K</kbd>
         </button>
       </div>
 
@@ -189,10 +189,10 @@ export function AppNav() {
             aria-current={pathname.startsWith('/account') ? 'page' : undefined}
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-1 py-1 transition-colors hover:bg-sunken"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sunken text-[11px] font-semibold text-muted ring-1 ring-line" aria-hidden>{initials}</span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-[12px] font-bold" style={{ background: 'var(--signal)', color: 'var(--on-signal)' }} aria-hidden>{initials}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
-              <span className="block text-[11.5px] text-faint">{user.role}</span>
+              <span className="block text-[12px] text-faint">{user.role}</span>
             </span>
           </Link>
           <button type="button" onClick={toggleTheme} aria-label={theme === 'light' ? 'สลับเป็นโหมดมืด' : 'สลับเป็นโหมดสว่าง'} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink">
@@ -208,13 +208,14 @@ export function AppNav() {
 
   return (
     <>
+      <a href="#main" className="skip">ข้ามไปเนื้อหา</a>
       {/* wide screens: fixed sidebar (body gets padding-left from globals.css) */}
-      <aside id="app-sidebar" className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-sidebar lg:flex">
+      <aside id="app-sidebar" className="fixed inset-y-0 left-0 z-30 asphalt hidden w-[232px] flex-col bg-sidebar pr-1 lg:flex">
         {body}
       </aside>
 
       {/* small screens: top bar + slide-in drawer */}
-      <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-line bg-surface px-3 lg:hidden">
+      <header className="asphalt sticky top-0 z-30 flex h-12 items-center gap-2 border-b-[3px] border-[var(--signal)] bg-sidebar px-3 lg:hidden">
         <button type="button" onClick={() => setDrawer(true)} aria-label="เปิดเมนู" aria-expanded={drawer} className="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink">
           <Icon name="menu" className="h-5 w-5" />
         </button>
@@ -230,7 +231,7 @@ export function AppNav() {
       {drawer && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="เมนู">
           <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
-          <div className="pop absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col bg-sidebar">
+          <div className="pop absolute inset-y-0 left-0 asphalt flex w-[272px] max-w-[85vw] flex-col bg-sidebar">
             <button type="button" onClick={() => setDrawer(false)} aria-label="ปิดเมนู" className="absolute right-2 top-3 flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-sunken">
               <Icon name="close" />
             </button>
@@ -255,17 +256,17 @@ export function PageHeader({
   children?: ReactNode
 }) {
   return (
-    <header className="mb-8">
+    <header className="mb-6">
       {back && (
-        <Link href={back.href} className="mb-3 inline-flex items-center gap-1 text-[13px] text-muted transition-colors hover:text-ink">
+        <Link href={back.href} className="mb-1 inline-flex min-h-[28px] items-center gap-1 text-[13.5px] text-muted transition-colors hover:text-ink">
           <Icon name="back" className="h-3.5 w-3.5" />
           {back.label}
         </Link>
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[30px] leading-[1.35] text-ink">{title}</h1>
-          {description && <p className="mt-1.5 max-w-[44rem] text-[14px] leading-relaxed text-muted">{description}</p>}
+          <h1 className="text-[28px] leading-[1.3] text-ink">{title}</h1>
+          {description && <p className="mt-1 max-w-[44rem] text-[14px] leading-relaxed text-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -279,7 +280,7 @@ export default function AppShell({ children, width = 'wide' }: { children: React
   return (
     <div className="min-h-screen bg-paper text-ink">
       <AppNav />
-      <main className={`cr-enter mx-auto px-4 py-8 sm:px-8 lg:py-10 ${width === 'narrow' ? 'max-w-[800px]' : 'max-w-[1240px]'}`}>
+      <main id="main" tabIndex={-1} className={`px-4 py-6 outline-none sm:px-8 lg:py-8 ${width === 'narrow' ? 'max-w-[860px]' : 'max-w-[1400px]'}`}>
         {children}
       </main>
     </div>

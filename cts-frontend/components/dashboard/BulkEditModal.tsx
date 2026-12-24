@@ -31,7 +31,7 @@ const STATUS_LABEL: Record<string, { text: string; cls: string }> = {
 
 function errMsg(e: unknown): string {
   const err = e as { response?: { data?: { message?: string } }; code?: string }
-  if (err?.code === 'ECONNABORTED') return 'หมดเวลารอ — บาง ticket อาจถูกแก้ไปแล้ว ให้โหลดหน้าใหม่แล้วตรวจสอบ'
+  if (err?.code === 'ECONNABORTED') return 'หมดเวลารอ บาง ticket อาจถูกแก้ไปแล้ว ให้โหลดหน้าใหม่แล้วตรวจสอบ'
   return err?.response?.data?.message ?? 'แก้ไขไม่สำเร็จ'
 }
 
@@ -86,7 +86,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
         <div className="flex items-start justify-between mb-4">
           <div>
             <h2 className="text-base font-semibold text-ink">แก้ไขพร้อมกัน</h2>
-            <p className="text-xs text-faint mt-0.5">{tickets.length} ticket ที่เลือก · เขียนกลับ Jira ทุกรายการ</p>
+            <p className="text-xs text-faint mt-0.5">{tickets.length} ticket ที่เลือก, เขียนกลับ Jira ทุกรายการ</p>
           </div>
           <button onClick={onClose} disabled={running} className="text-faint hover:text-ink disabled:opacity-40" aria-label="ปิด">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -104,7 +104,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
               ] as const).map(([label, n, cls]) => (
                 <div key={label} className="rounded-lg bg-sunken py-2">
                   <p className={`text-lg font-semibold tabular-nums ${cls}`}>{n}</p>
-                  <p className="text-[11px] text-faint">{label}</p>
+                  <p className="text-[12px] text-faint">{label}</p>
                 </div>
               ))}
             </div>
@@ -113,13 +113,13 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
                 <p className="text-xs font-medium text-danger">รายการที่ไม่สำเร็จ (ยังไม่ถูกแก้ใน Dashboard)</p>
                 {result.results.filter(r => r.status === 'failed' || r.status === 'not_found').map(r => (
                   <p key={r.key} className="text-xs text-muted break-words">
-                    <span className="font-medium">{r.key}</span> — <span className={STATUS_LABEL[r.status].cls}>{STATUS_LABEL[r.status].text}</span>
+                    <span className="font-medium">{r.key}</span> <span className={STATUS_LABEL[r.status].cls}>{STATUS_LABEL[r.status].text}</span>
                     {r.message ? `: ${r.message}` : ''}
                   </p>
                 ))}
               </div>
             )}
-            <button onClick={onClose} className="w-full rounded-lg bg-accent py-2 text-sm font-medium text-on-accent hover:bg-accent-strong transition-colors">ปิด</button>
+            <button onClick={onClose} className="btn-primary">ปิด</button>
           </div>
         ) : step === 'confirm' ? (
           <div className="space-y-4">
@@ -128,19 +128,19 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
               <ul className="list-disc pl-5 text-xs text-muted space-y-0.5">
                 {summaryLines.map(l => <li key={l}>{l}</li>)}
               </ul>
-              <p className="text-[11px] text-muted">การแก้ไขนี้เขียนลง Jira จริงและย้อนกลับอัตโนมัติไม่ได้ · ระบบบันทึกชื่อคุณใน audit log</p>
+              <p className="text-[12px] text-muted">การแก้ไขนี้เขียนลง Jira จริงและย้อนกลับอัตโนมัติไม่ได้, ระบบบันทึกชื่อคุณใน audit log</p>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={run} disabled={running} aria-busy={running} className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-accent py-2 text-sm font-medium text-on-accent hover:bg-accent-strong disabled:opacity-60 transition-colors">
+              <button onClick={run} disabled={running} aria-busy={running} className="btn-primary">
                 {running ? 'กำลังแก้ไขและ sync ไป Jira...' : 'ยืนยันและแก้ไข'}
               </button>
               <button onClick={() => setStep('form')} disabled={running} className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-muted hover:bg-sunken disabled:opacity-50 transition-colors">กลับ</button>
             </div>
-            {running && <p className="text-[11px] text-faint text-center">อาจใช้เวลาหลายสิบวินาทีถ้าเลือกหลายรายการ — อย่าปิดหน้านี้</p>}
+            {running && <p className="text-[12px] text-faint text-center">อาจใช้เวลาหลายสิบวินาทีถ้าเลือกหลายรายการ อย่าปิดหน้านี้</p>}
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-muted">กรอกเฉพาะ field ที่ต้องการเปลี่ยน — field ที่เว้นว่างไว้จะไม่ถูกแตะต้อง</p>
+            <p className="text-xs text-muted">กรอกเฉพาะ field ที่ต้องการเปลี่ยน field ที่เว้นว่างไว้จะไม่ถูกแตะต้อง</p>
 
             <div>
               <label className="block text-xs font-medium text-faint mb-1">Business Unit</label>
@@ -150,7 +150,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
             <div>
               <label className="block text-xs font-medium text-faint mb-1">Type of Issue</label>
               <select value={type} onChange={e => setType(e.target.value)} className={inputCls}>
-                <option value="">— ไม่เปลี่ยน —</option>
+                <option value="">ไม่เปลี่ยน</option>
                 {typeOptions.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
@@ -164,7 +164,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
               </label>
             </div>
 
-            <p className="text-[11px] text-faint">Status, Root Cause และ Resolution ไม่รองรับการแก้พร้อมกัน — ให้แก้ทีละ ticket ในหน้ารายละเอียด</p>
+            <p className="text-[12px] text-faint">Status, Root Cause และ Resolution ไม่รองรับการแก้พร้อมกัน ให้แก้ทีละ ticket ในหน้ารายละเอียด</p>
 
             <details className="text-xs text-muted">
               <summary className="cursor-pointer select-none">ดูรายการที่เลือก ({tickets.length})</summary>
@@ -173,7 +173,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
               </ul>
             </details>
 
-            {tooMany && <p className="text-xs text-danger">เลือกได้สูงสุด {BULK_MAX_TICKETS} ticket ต่อครั้ง (ตอนนี้ {tickets.length}) — ลดจำนวนลงก่อน</p>}
+            {tooMany && <p className="text-xs text-danger">เลือกได้สูงสุด {BULK_MAX_TICKETS} ticket ต่อครั้ง (ตอนนี้ {tickets.length}) ลดจำนวนลงก่อน</p>}
             {error && (
               <div className="rounded-lg bg-sunken border border-line px-3 py-2">
                 <p className="text-xs text-danger">{error}</p>
@@ -182,7 +182,7 @@ export default function BulkEditModal({ reportId, tickets, typeOptions, onClose,
 
             <div className="flex items-center gap-2 pt-1">
               <button onClick={() => { setError(''); setStep('confirm') }} disabled={fieldCount === 0 || tooMany || tickets.length === 0}
-                className="flex-1 rounded-lg bg-accent py-2 text-sm font-medium text-on-accent hover:bg-accent-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                className="btn-primary">
                 ถัดไป
               </button>
               <button onClick={onClose} className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-muted hover:bg-sunken transition-colors">ยกเลิก</button>

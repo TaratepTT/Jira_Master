@@ -41,7 +41,7 @@ export default function HomePage() {
 
   const handleDelete = async (id: string) => {
     const target = reports.find(r => r.id === id)
-    if (!(await confirm({ title: 'ลบ report นี้?', message: 'report จะย้ายไปถังขยะ กู้คืนได้ภายใน 30 วันที่หน้าสถานะระบบ (ข้อมูลใน Jira ไม่ถูกแตะ)', detail: target ? <><span className="font-medium">{target.name}</span><span className="text-muted"> · {target.totalTickets.toLocaleString()} ticket</span></> : undefined, confirmLabel: 'ลบ report', tone: 'danger' }))) return
+    if (!(await confirm({ title: 'ลบ report นี้?', message: 'report จะย้ายไปถังขยะ กู้คืนได้ภายใน 30 วันที่หน้าสถานะระบบ (ข้อมูลใน Jira ไม่ถูกแตะ)', detail: target ? <><span className="font-medium">{target.name}</span><span className="text-muted">, {target.totalTickets.toLocaleString()} ticket</span></> : undefined, confirmLabel: 'ลบ report', tone: 'danger' }))) return
     setDeletingId(id)
     try {
       await deleteReport(id)
@@ -65,9 +65,7 @@ export default function HomePage() {
     <AppShell>
       <PageHeader
         title="รายงาน"
-        description={canEdit
-          ? 'แต่ละ report คือชุด ticket ที่ดึงจาก Jira ในรอบนั้น ตรวจข้อมูลก่อนบันทึกทุกครั้ง'
-          : 'คุณมีสิทธิ์ดูอย่างเดียว เปิด Dashboard ได้ทุก report ถ้าต้องดึงข้อมูลหรือแก้ไข ให้ขอสิทธิ์ Editor จากผู้ดูแลระบบ'}
+        description={canEdit ? undefined : 'คุณมีสิทธิ์ดูอย่างเดียว ถ้าต้องดึงข้อมูลหรือแก้ไข ให้ขอสิทธิ์ Editor จากผู้ดูแลระบบ'}
         actions={canEdit && (
           <>
             <Link href="/upload" className="btn">นำเข้าจากไฟล์</Link>
@@ -86,14 +84,16 @@ export default function HomePage() {
       {latest && !search && (
         <Link
           href={`/dashboard/${latest.id}`}
-          className="panel mb-8 flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:border-line-strong"
+          className="sign group mb-6" style={{ ['--s' as string]: 'var(--sign-blue)', ['--si' as string]: '#fff' }}
         >
-          <div className="min-w-0">
-            <p className="text-[13px] text-muted">report ล่าสุด</p>
-            <p className="truncate text-[18px] font-semibold">{latest.name}</p>
-            <p className="text-[13px] text-muted num">{latest.totalTickets.toLocaleString()} ticket, ดึงข้อมูลเมื่อ {fmt(latest.createdAt)} {fmtTime(latest.createdAt)}</p>
-          </div>
-          <span className="btn">เปิด Dashboard</span>
+          <span className="flex flex-wrap items-center justify-between gap-4 rounded-[6px] border-2 border-current px-5 py-4">
+            <span className="min-w-0">
+              <span className="block text-[14px]">รอบล่าสุด</span>
+              <span className="display block truncate text-[26px] leading-tight group-hover:underline group-hover:underline-offset-4">{latest.name}</span>
+              <span className="mt-1 block text-[14px] num">{latest.totalTickets.toLocaleString()} ticket ดึงเมื่อ {fmt(latest.createdAt)} {fmtTime(latest.createdAt)}</span>
+            </span>
+            <svg className="h-11 w-11 shrink-0 transition-transform group-hover:translate-x-1" viewBox="0 0 44 44" fill="currentColor" aria-hidden><path d="M4 17H22V6L41 22L22 38V27H4Z" /></svg>
+          </span>
         </Link>
       )}
 
@@ -102,7 +102,7 @@ export default function HomePage() {
       <section aria-labelledby="all-reports">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="all-reports" className="section-title">
-            ทั้งหมด {!loading && <span className="font-normal text-muted num">({reports.length})</span>}
+            ทุกรอบ {!loading && <span className="text-muted num">{reports.length}</span>}
           </h2>
           <input
             type="search"
@@ -124,14 +124,14 @@ export default function HomePage() {
             {!search && canEdit && <Link href="/jira?week=last" className="btn-primary mt-4">เริ่มรอบสัปดาห์นี้</Link>}
           </div>
         ) : (
-          <div className="panel overflow-x-auto">
+          <div className="panel relative overflow-x-auto">
             <table className="w-full text-[14px]">
               <thead>
                 <tr className="border-b border-line bg-sunken text-left text-[12px] text-muted">
                   <th className="px-4 py-2 font-medium">ชื่อ report</th>
                   <th className="px-4 py-2 text-right font-medium">ticket</th>
                   <th className="px-4 py-2 font-medium">ดึงข้อมูลเมื่อ</th>
-                  <th className="px-4 py-2" />
+                  <th className="px-4 py-2"><span className="sr-only">จัดการ</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -139,7 +139,7 @@ export default function HomePage() {
                   <tr key={r.id} className="border-b border-line last:border-b-0 transition-colors hover:bg-sunken">
                     <td className="max-w-[420px] px-4 py-2.5">
                       <span className="flex min-w-0 items-center gap-2">
-                        <Link href={`/dashboard/${r.id}`} className="truncate font-medium text-ink hover:text-accent">{r.name}</Link>
+                        <Link href={`/dashboard/${r.id}`} className="inline-flex min-h-[24px] items-center truncate font-medium text-ink hover:text-accent hover:underline">{r.name}</Link>
                         {r.id === latest?.id && <span className="chip shrink-0 border-transparent bg-accent-soft text-accent">รอบล่าสุด</span>}
                       </span>
                     </td>

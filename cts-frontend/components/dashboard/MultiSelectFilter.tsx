@@ -38,7 +38,7 @@ export default function MultiSelectFilter({ label, options, selected, onChange }
       >
         {label}
         {selected.length > 0 && (
-          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-on-accent">
+          <span className="flex h-4 min-w-4 items-center justify-center rounded-sm bg-accent px-1 text-[12px] font-semibold text-on-accent">
             {selected.length}
           </span>
         )}
@@ -48,7 +48,7 @@ export default function MultiSelectFilter({ label, options, selected, onChange }
       </button>
 
       {open && (
-        <div className="absolute z-20 mt-1.5 w-64 rounded-lg border border-line bg-surface p-2 shadow-lg">
+        <div className="absolute z-20 mt-1.5 w-64 panel p-2 shadow-lg">
           {selected.length > 0 && (
             <button
               onClick={() => onChange([])}

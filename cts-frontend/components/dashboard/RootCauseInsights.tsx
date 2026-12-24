@@ -11,7 +11,7 @@ import {
 
 function errMsg(e: unknown, fallback: string): string {
   const err = e as { response?: { data?: { message?: string } }; code?: string }
-  if (err?.code === 'ECONNABORTED') return 'AI ใช้เวลานานเกินไป — ลองใหม่อีกครั้ง'
+  if (err?.code === 'ECONNABORTED') return 'AI ใช้เวลานานเกินไป ลองใหม่อีกครั้ง'
   return err?.response?.data?.message ?? fallback
 }
 
@@ -88,7 +88,7 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
         <div className="space-y-4">
           {/* Confirm-before-sending panel */}
           {confirming && status && preview && (
-            <div className="rounded-lg border border-line bg-surface p-4 space-y-3">
+            <div className="panel p-4 space-y-3">
               <p className="text-sm font-medium text-ink">ข้อมูลที่จะถูกส่งออกไปยัง Anthropic API</p>
               <ul className="list-disc pl-5 space-y-1 text-xs text-muted">
                 <li>
@@ -98,7 +98,7 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
                 <li>ระบบปกปิด <strong>อีเมล เบอร์โทร ลิงก์ และเลขยาว 9 หลักขึ้นไป</strong> (เช่น เลขบัตร) ก่อนส่ง</li>
                 <li>ไม่ส่งชื่อผู้รับผิดชอบ ผู้แจ้ง หรือ ticket key</li>
                 <li className="text-attention">
-                  <strong>ปกปิดชื่อคนในข้อความอิสระไม่ได้</strong> — หาก Root Cause มีชื่อบุคคล ชื่อนั้นจะถูกส่งไปด้วย
+                  <strong>ปกปิดชื่อคนในข้อความอิสระไม่ได้</strong> หาก Root Cause มีชื่อบุคคล ชื่อนั้นจะถูกส่งไปด้วย
                 </li>
               </ul>
               {preview.truncated && (
@@ -106,8 +106,8 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
                   ข้อความที่ไม่ซ้ำกันมีมากเกินเพดาน ระบบจะส่งเฉพาะข้อความที่ซ้ำมากที่สุดก่อน
                 </p>
               )}
-              <p className="text-[11px] text-faint">
-                โมเดล: {status.model} · โควตาวันนี้เหลือ {status.dailyRemaining} ครั้ง · ใช้เวลาประมาณ 20–60 วินาที
+              <p className="text-[12px] text-faint">
+                โมเดล: {status.model}, โควตาวันนี้เหลือ {status.dailyRemaining} ครั้ง, ใช้เวลาประมาณ 20–60 วินาที
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -137,15 +137,15 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
 
           {!status?.enabled && !error && (
             <p className="text-sm text-faint">
-              ยังไม่ได้เปิดใช้ฟีเจอร์ AI — ผู้ดูแลระบบต้องตั้งค่า <code className="rounded bg-sunken px-1">ANTHROPIC_API_KEY</code> บน server
+              ยังไม่ได้เปิดใช้ฟีเจอร์ AI ผู้ดูแลระบบต้องตั้งค่า <code className="rounded bg-sunken px-1">ANTHROPIC_API_KEY</code> บน server
             </p>
           )}
 
           {status?.enabled && !latest && !confirming && (
             <p className="text-sm text-faint">
               {canEdit
-                ? 'ยังไม่มีสรุปของ report นี้ — กด "สร้างสรุปด้วย AI" เพื่อให้ AI จัดกลุ่ม Root Cause ที่เกิดซ้ำ'
-                : 'ยังไม่มีสรุปของ report นี้ — ให้ Editor หรือ Admin เป็นผู้สร้าง'}
+                ? 'ยังไม่มีสรุปของ report นี้ กด "สร้างสรุปด้วย AI" เพื่อให้ AI จัดกลุ่ม Root Cause ที่เกิดซ้ำ'
+                : 'ยังไม่มีสรุปของ report นี้ ให้ Editor หรือ Admin เป็นผู้สร้าง'}
             </p>
           )}
 
@@ -187,11 +187,11 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
                 </p>
               )}
 
-              <p className="border-t border-line pt-3 text-[11px] text-faint">
-                สร้างโดย AI เมื่อ {fmt(latest.createdAt)}{latest.createdBy ? ` · ${latest.createdBy}` : ''} · {latest.model}
+              <p className="border-t border-line pt-3 text-[12px] text-faint">
+                สร้างโดย AI เมื่อ {fmt(latest.createdAt)}{latest.createdBy ? `, ${latest.createdBy}` : ''}, {latest.model}
                 {latest.inputTokens != null && latest.outputTokens != null
-                  ? ` · ใช้ ${latest.inputTokens.toLocaleString()} + ${latest.outputTokens.toLocaleString()} tokens` : ''}
-                {' '}· ควรตรวจสอบกับ ticket จริงก่อนนำไปใช้ตัดสินใจ
+                  ? `, ใช้ ${latest.inputTokens.toLocaleString()} + ${latest.outputTokens.toLocaleString()} tokens` : ''}
+                {' '}ควรตรวจสอบกับ ticket จริงก่อนนำไปใช้ตัดสินใจ
               </p>
             </>
           )}

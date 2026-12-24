@@ -62,7 +62,7 @@ export default function TicketPlaybooks({ ticketKey, canSend }: { ticketKey: str
             <li key={s.id} className="text-[13px] text-muted">
               <span className="text-ok">ส่งแล้ว</span> {s.title}, {s.mode === 'auto' ? 'อัตโนมัติ' : `โดย ${s.sentBy}`}{' '}
               {new Date(s.createdAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-              {s.feedback && <span className={s.feedback === 'helpful' ? 'text-ok' : 'text-danger'}> · L1 บอกว่า{s.feedback === 'helpful' ? 'ตรง' : 'ไม่ตรง'}</span>}
+              {s.feedback && <span className={s.feedback === 'helpful' ? 'text-ok' : 'text-danger'}>, L1 บอกว่า{s.feedback === 'helpful' ? 'ตรง' : 'ไม่ตรง'}</span>}
             </li>
           ))}
         </ul>
@@ -74,7 +74,7 @@ export default function TicketPlaybooks({ ticketKey, canSend }: { ticketKey: str
               <span className="w-10 shrink-0 text-right text-[12px] text-faint num" title="ความตรงของคู่มือ">{Math.round(m.score * 100)}%</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-ink">{m.title}</span>
-                <span className="block truncate text-[12px] text-muted">{m.reasons.join(' · ')}</span>
+                <span className="block truncate text-[12px] text-muted">{m.reasons.join(', ')}</span>
               </span>
               {m.confluenceUrl && <a href={m.confluenceUrl} target="_blank" rel="noreferrer" className="btn-quiet shrink-0">เปิด</a>}
               {canSend && (

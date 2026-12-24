@@ -61,7 +61,7 @@ function FlowChart({ weeks }: { weeks: Week[] }) {
 
   const hw = hover !== null ? weeks[hover] : null
   return (
-    <div className="relative overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="กราฟเข้าและปิด" className="relative overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[600px]" role="img" aria-label="จำนวน ticket ที่สร้างและที่ resolve ต่อสัปดาห์">
         {ticks.map(t => (
           <g key={t}>
@@ -167,7 +167,7 @@ export default function FlowPanel({
               onClick={onRefresh}
               disabled={refreshing}
               aria-busy={refreshing}
-              className="mt-3 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent-strong disabled:opacity-50"
+              className="btn-primary"
             >
               {refreshing ? 'กำลังดึงจาก Jira...' : 'รีเฟรชจาก Jira เพื่อดึงวันที่ resolve'}
             </button>
@@ -211,9 +211,9 @@ export default function FlowPanel({
 
           <div className="mt-5 pt-4 border-t border-line">
             <div className="flex flex-wrap gap-6 mb-3">
-              <div><p className="text-xl font-semibold text-ink">{allDays.length ? fmtDays(median(allDays)) : '—'}</p><p className="text-[11px] text-faint">เวลาแก้ (มัธยฐาน)</p></div>
-              <div><p className="text-xl font-semibold text-ink">{allDays.length ? fmtDays(percentile(allDays, 90)) : '—'}</p><p className="text-[11px] text-faint">90% แก้เสร็จภายใน</p></div>
-              <div><p className="text-xl font-semibold text-ink">{allDays.length}</p><p className="text-[11px] text-faint">ticket ที่มีวันที่ resolve</p></div>
+              <div><p className="text-xl font-semibold text-ink">{allDays.length ? fmtDays(median(allDays)) : '—'}</p><p className="text-[12px] text-faint">เวลาแก้ (มัธยฐาน)</p></div>
+              <div><p className="text-xl font-semibold text-ink">{allDays.length ? fmtDays(percentile(allDays, 90)) : '—'}</p><p className="text-[12px] text-faint">90% แก้เสร็จภายใน</p></div>
+              <div><p className="text-xl font-semibold text-ink">{allDays.length}</p><p className="text-[12px] text-faint">ticket ที่มีวันที่ resolve</p></div>
             </div>
             {byCategory.length > 0 && (
               <div className="overflow-x-auto">

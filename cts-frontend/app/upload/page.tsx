@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef, DragEvent, ChangeEvent } from 'react'
+import { useState, useEffect, useCallback, DragEvent, ChangeEvent } from 'react'
 import Link from 'next/link'
 
 import ReportNameInput from '@/components/upload/ReportNameInput'
@@ -13,7 +13,7 @@ import AppShell, { PageHeader } from '@/components/layout/AppShell'
 
 // ── helpers ──────────────────────────────────────────────────
 function defaultReportName() {
-  return `CTS Report — ${new Date().toLocaleDateString('th-TH', {
+  return `CTS Report ${new Date().toLocaleDateString('th-TH', {
     day: 'numeric', month: 'long', year: 'numeric',
   })}`
 }
@@ -24,7 +24,7 @@ const ACCEPT_MIME =
 
 function validateFile(file: File): string | null {
   const ext = '.' + (file.name.split('.').pop() ?? '').toLowerCase()
-  if (!ACCEPTED_EXT.includes(ext)) return `ไฟล์ ${ext} ไม่รองรับ — ใช้ .csv, .xlsx หรือ .xls`
+  if (!ACCEPTED_EXT.includes(ext)) return `ไฟล์ ${ext} ไม่รองรับ ใช้ .csv, .xlsx หรือ .xls`
   if (file.size > 20 * 1024 * 1024) return 'ไฟล์ใหญ่เกิน 20 MB'
   return null
 }
@@ -35,66 +35,23 @@ interface ZoneProps {
   onDragOver: (e: DragEvent) => void
   onDragLeave: () => void
   onDrop: (e: DragEvent) => void
-  onClick: () => void
-  inputRef: React.RefObject<HTMLInputElement>
   onChange: (e: ChangeEvent<HTMLInputElement>) => void
 }
 
-function UploadZone({ isDragging, onDragOver, onDragLeave, onDrop, onClick, inputRef, onChange }: ZoneProps) {
+// The whole box is the label of a real file field, so mouse, keyboard and screen reader all reach the same control.
+function UploadZone({ isDragging, onDragOver, onDragLeave, onDrop, onChange }: ZoneProps) {
   return (
-    <div
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onClick()}
-      aria-label="อัปโหลดไฟล์ CSV หรือ Excel"
-      className={[
-        'flex flex-col items-center justify-center gap-5 rounded-lg border-2 border-dashed',
-        'px-8 py-14 text-center cursor-pointer outline-none transition-colors duration-150',
-        'focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-        isDragging
-          ? 'border-accent bg-accent-soft'
-          : 'border-line-strong bg-surface hover:border-accent hover:bg-sunken',
-      ].join(' ')}
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept={ACCEPT_MIME}
-        className="sr-only"
-        onChange={onChange}
-        tabIndex={-1}
-      />
-
-      <div className={[
-        'flex h-16 w-16 items-center justify-center rounded-lg transition-colors',
-        isDragging ? 'bg-accent-soft' : 'bg-sunken',
-      ].join(' ')}>
-        <svg className={['h-8 w-8 transition-colors', isDragging ? 'text-accent' : 'text-faint'].join(' ')}
-          fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-        </svg>
-      </div>
-
-      <div className="space-y-1">
-        <p className="text-base font-medium text-ink">
-          {isDragging ? 'วางไฟล์ที่นี่' : 'ลากไฟล์มาวาง หรือคลิกเพื่อเลือก'}
-        </p>
-        <p className="text-sm text-faint">.csv · .xlsx · .xls · ไม่เกิน 20 MB</p>
-      </div>
-
-      <div className="rounded-lg border border-line bg-sunken px-4 py-3 text-left max-w-xs w-full">
-        <p className="mb-1 text-xs font-medium text-muted">คอลัมน์ที่ต้องมีในไฟล์</p>
-        <p className="font-mono text-xs text-muted leading-5">
-          Issue Key · System · Status<br />
-          Business Unit · Type of Issue<br />
-          Recurring Issue Category
-        </p>
-      </div>
+    <div>
+      <label
+        onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}
+        className={`flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 rounded border-2 border-dashed px-6 py-12 transition-colors focus-within:border-solid focus-within:border-accent ${isDragging ? 'border-accent bg-accent-soft' : 'border-line-strong bg-surface hover:border-accent'}`}
+      >
+        <input type="file" accept={ACCEPT_MIME} className="sr-only" onChange={onChange} />
+        <span className="btn-primary">เลือกไฟล์</span>
+        <span className="text-[15px] text-ink">{isDragging ? 'ปล่อยไฟล์ตรงนี้ได้เลย' : 'หรือลากไฟล์มาวางในกรอบนี้'}</span>
+        <span className="w-full text-[13px] text-muted">.csv, .xlsx หรือ .xls ไม่เกิน 20 MB</span>
+      </label>
+      <p className="mt-3 text-[13px] text-muted">ไฟล์ต้องมีคอลัมน์ Issue Key, System, Status, Business Unit, Type of Issue และ Recurring Issue Category</p>
     </div>
   )
 }
@@ -104,7 +61,6 @@ export default function UploadPage() {
   const [status, setStatus] = useState<UploadStatus>({ state: 'idle' })
   const [reportName, setReportName] = useState(defaultReportName)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   const isBusy = status.state === 'parsing' || status.state === 'uploading'
   const isSuccess = status.state === 'success'
@@ -170,7 +126,7 @@ export default function UploadPage() {
 
   return (
     <AppShell width="narrow">
-      <PageHeader title="นำเข้าจากไฟล์" description="ทางสำรองเมื่อ sync จาก Jira ไม่ได้: อัปโหลดไฟล์ CSV หรือ Excel ที่ export จาก Jira" />
+      <PageHeader title="นำเข้าจากไฟล์" description="ใช้เมื่อดึงจาก Jira ตรงๆ ไม่ได้" />
       <div className="space-y-6">
         <div>
           {/* Left column */}
@@ -205,8 +161,6 @@ export default function UploadPage() {
                 onDragOver={onDragOver}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
-                onClick={() => inputRef.current?.click()}
-                inputRef={inputRef}
                 onChange={onChange}
               />
             )}

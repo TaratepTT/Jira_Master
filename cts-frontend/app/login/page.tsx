@@ -24,11 +24,11 @@ export default function LoginPage() {
   return (
     <AuthFrame title="เข้าสู่ระบบ" note="รายงาน ticket ของทีม Tech Support จาก Jira">
 
-        <form onSubmit={handleSubmit} className="panel space-y-4 p-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-ink">อีเมล หรือ Username</label>
+            <label htmlFor="login-id" className="text-[13px] font-medium text-ink">อีเมล หรือ Username</label>
             <input
-              type="text"
+              id="login-id" type="text" autoComplete="username"
               value={identifier}
               onChange={e => setIdentifier(e.target.value)}
               required
@@ -39,9 +39,9 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[13px] font-medium text-ink">รหัสผ่าน</label>
+            <label htmlFor="login-pw" className="text-[13px] font-medium text-ink">รหัสผ่าน</label>
             <input
-              type="password"
+              id="login-pw" type="password" autoComplete="current-password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
@@ -51,7 +51,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="rounded-md border border-line bg-danger-soft px-3 py-2">
+            <div role="alert" className="rounded border border-line bg-danger-soft px-3 py-2">
               <p className="text-[13px] text-danger">{error}</p>
             </div>
           )}

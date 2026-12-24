@@ -35,7 +35,7 @@ const config: Config = {
         sidebar: v('sidebar'),
       },
       // plates, not cards: tight corners everywhere
-      borderRadius: { sm: '2px', DEFAULT: '3px', md: '4px', lg: '4px', xl: '6px' },
+      borderRadius: { sm: '2px', DEFAULT: '3px', md: '3px', lg: '3px', xl: '4px' },
       fontFamily: {
         display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],

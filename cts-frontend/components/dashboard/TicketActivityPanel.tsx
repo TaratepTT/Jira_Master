@@ -189,18 +189,18 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
             className="w-full h-96 border-0"
           />
         ) : type === 'text' && previewText ? (
-          <pre className="text-[11px] text-ink p-3 overflow-auto max-h-64 whitespace-pre-wrap break-words font-mono">
+          <pre className="text-[12px] text-ink p-3 overflow-auto max-h-64 whitespace-pre-wrap break-words font-mono">
             {previewText.slice(0, 20000)}{previewText.length > 20000 ? '\n\n… (ตัดข้อความที่เกิน 20,000 ตัวอักษร)' : ''}
           </pre>
         ) : type === 'office' && previewText === '__office__' ? (
           <div className="flex flex-col items-center justify-center h-36 gap-2 text-faint text-xs">
-            <span className="rounded border border-line-strong px-2 py-1 text-[11px] font-semibold text-muted">{fileTag(a.mimeType, a.filename)}</span>
+            <span className="rounded border border-line-strong px-2 py-1 text-[12px] font-semibold text-muted">{fileTag(a.mimeType, a.filename)}</span>
             <p>ไม่สามารถ preview ไฟล์ Office ได้โดยตรง</p>
             <button
               onClick={() => handleDownload(a)}
               disabled={downloadingId === a.id}
               aria-busy={downloadingId === a.id}
-              className="rounded-lg border border-line-strong px-3 py-1 text-[11px] font-medium text-muted hover:bg-sunken disabled:opacity-40 transition-colors"
+              className="rounded-lg border border-line-strong px-3 py-1 text-[12px] font-medium text-muted hover:bg-sunken disabled:opacity-40 transition-colors"
             >
               {downloadingId === a.id ? 'กำลังโหลด' : 'ดาวน์โหลดแทน'}
             </button>
@@ -287,7 +287,7 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
                     {c.public === true && <span className="chip border-transparent bg-attention-soft text-attention">ลูกค้าเห็น</span>}
                     {c.public === false && <span className="chip border-transparent bg-surface text-muted">ภายใน</span>}
                   </span>
-                  <span className="text-[11px] text-faint">{formatActivityDate(c.created)}</span>
+                  <span className="text-[12px] text-faint">{formatActivityDate(c.created)}</span>
                 </div>
                 <p className="text-xs text-muted whitespace-pre-wrap">{c.body}</p>
               </div>
@@ -301,7 +301,7 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
               <div key={entry.id} className="rounded-lg bg-sunken p-2.5">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-medium text-ink">{entry.author}</span>
-                  <span className="text-[11px] text-faint">{formatActivityDate(entry.created)}</span>
+                  <span className="text-[12px] text-faint">{formatActivityDate(entry.created)}</span>
                 </div>
                 {entry.changes.map((c, i) => (
                   <p key={i} className="text-xs text-muted">
@@ -320,10 +320,10 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
               <div key={a.id}>
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-sunken p-2.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-11 shrink-0 rounded border border-line-strong py-1 text-center text-[10px] font-semibold text-muted">{fileTag(a.mimeType, a.filename)}</span>
+                    <span className="w-11 shrink-0 rounded border border-line-strong py-1 text-center text-[12px] font-semibold text-muted">{fileTag(a.mimeType, a.filename)}</span>
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-ink truncate">{a.filename}</p>
-                      <p className="text-[11px] text-faint">{formatFileSize(a.size)} · {a.author} · {formatActivityDate(a.created)}</p>
+                      <p className="text-[12px] text-faint">{formatFileSize(a.size)}, {a.author}, {formatActivityDate(a.created)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -332,7 +332,7 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
                       onClick={() => handleTogglePreview(a)}
                       disabled={previewLoading && previewId === a.id}
                       aria-busy={previewLoading && previewId === a.id}
-                      className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40 ${
+                      className={`rounded-lg border px-2 py-1 text-[12px] font-medium transition-colors disabled:opacity-40 ${
                         previewId === a.id
                           ? 'border-accent bg-accent-soft text-accent'
                           : 'border-line-strong text-muted hover:bg-sunken'
@@ -345,7 +345,7 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
                       onClick={() => handleDownload(a)}
                       disabled={downloadingId === a.id}
                       aria-busy={downloadingId === a.id}
-                      className="rounded-lg border border-line-strong px-2 py-1 text-[11px] font-medium text-muted hover:bg-sunken disabled:opacity-40 transition-colors"
+                      className="rounded-lg border border-line-strong px-2 py-1 text-[12px] font-medium text-muted hover:bg-sunken disabled:opacity-40 transition-colors"
                     >
                       {downloadingId === a.id ? 'กำลังโหลด' : 'ดาวน์โหลด'}
                     </button>
@@ -389,7 +389,7 @@ export default function TicketActivityPanel({ reportId, ticketKey }: { reportId:
             onClick={handlePostComment}
             disabled={posting || !newComment.trim()}
             aria-busy={posting}
-            className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent-strong disabled:opacity-40 transition-colors"
+            className="btn-primary"
           >
             {posting ? 'กำลังส่ง' : visibility === 'public' ? 'ส่งให้ลูกค้า' : 'ส่ง'}
           </button>

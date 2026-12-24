@@ -138,7 +138,7 @@ function ConfluenceList({ pages, minScore }: { pages: ConfluencePage[]; minScore
           <span className="min-w-0 flex-1">
             <a href={pg.url} target="_blank" rel="noreferrer" className="block text-[13px] text-accent hover:underline">{pg.title}</a>
             {pg.excerpt && <span className="block truncate text-[12px] text-muted">{pg.excerpt}</span>}
-            {(pg.reasons?.length ?? 0) > 0 ? <span className="block text-[12px] text-faint">{pg.reasons!.join(' · ')}</span>
+            {(pg.reasons?.length ?? 0) > 0 ? <span className="block text-[12px] text-faint">{pg.reasons!.join(', ')}</span>
               : pg.matched.length > 0 && <span className="block text-[12px] text-faint">เจอคำ: {pg.matched.join(', ')}</span>}
           </span>
         </li>
@@ -197,7 +197,7 @@ function ConfluencePanel({ status, stats, isAdmin, onSaved }: { status: Confluen
             {(st.roots ?? []).length > 0
               ? <> เฉพาะหน้าใต้ {st.roots.map((r, i) => <span key={r.id}>{i > 0 && ', '}<a href={r.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">{r.title}</a></span>)}</>
               : <span className="text-attention"> ทุกหน้าใน space (ยังไม่ได้จำกัดหน้า)</span>}
-            {stats.sent > 0 && <> · ส่งไปแล้ว {stats.sent} ครั้ง, L1 บอกว่าตรง {stats.helpful} ไม่ตรง {stats.wrong}{stats.knownLevel ? `, จบที่ L1 ${Math.round((stats.stayedL1 / stats.knownLevel) * 100)}%` : ''}</>}
+            {stats.sent > 0 && <>, ส่งไปแล้ว {stats.sent} ครั้ง, L1 บอกว่าตรง {stats.helpful} ไม่ตรง {stats.wrong}{stats.knownLevel ? `, จบที่ L1 ${Math.round((stats.stayedL1 / stats.knownLevel) * 100)}%` : ''}</>}
           </p>
           {isAdmin && (
             <div className="mt-4 rounded-md border border-line bg-sunken p-3">
@@ -288,7 +288,7 @@ function Tester({ minScore }: { minScore: number }) {
                         <span className="w-10 shrink-0 text-right text-[13px] num text-muted">{Math.round(m.score * 100)}%</span>
                         <span className="min-w-0">
                           <span className="block text-[13px] text-ink">{m.title}{m.autoSend && <span className="chip ml-2">อัตโนมัติ</span>}</span>
-                          <span className="block text-[12px] text-muted">{m.reasons.join(' · ')}</span>
+                          <span className="block text-[12px] text-muted">{m.reasons.join(', ')}</span>
                         </span>
                       </li>
                     ))}
@@ -394,7 +394,7 @@ function PlaybooksInner() {
     <AppShell>
       <PageHeader
         title="คู่มือ L1"
-        description="ระบบดึง ticket ใหม่จาก Jira เอง เทียบกับคู่มือที่เขียนไว้และเนื้อหาหน้า Confluence แล้วใส่ขั้นตอนหรือลิงก์ที่ตรงที่สุดเป็น comment ภายใน ให้ L1 ทำต่อเองได้ ลูกค้าไม่เห็น comment นี้"
+        description="ticket ใหม่จะได้ขั้นตอนหรือลิงก์ที่ตรงเรื่องเป็น comment ภายใน ลูกค้าไม่เห็น"
         actions={canEdit && !editing ? <button onClick={() => { setEditing('new'); setTab('playbooks') }} className="btn-primary">เพิ่มคู่มือ</button> : undefined}
       />
 
@@ -464,7 +464,7 @@ function PlaybooksInner() {
                     <td className="px-4 py-2.5">
                       <p className="font-medium text-ink">{b.title}</p>
                       {b.confluenceUrl && <a href={b.confluenceUrl} target="_blank" rel="noreferrer" className="text-[12px] text-accent hover:underline">เปิดใน Confluence</a>}
-                      {(b.typeOfIssue || b.system) && <p className="text-[12px] text-muted">{[b.system, b.typeOfIssue].filter(Boolean).join(' · ')} เท่านั้น</p>}
+                      {(b.typeOfIssue || b.system) && <p className="text-[12px] text-muted">{[b.system, b.typeOfIssue].filter(Boolean).join(', ')} เท่านั้น</p>}
                     </td>
                     <td className="px-2 py-2.5">
                       <div className="flex max-w-[16rem] flex-wrap gap-1">

@@ -96,7 +96,7 @@ export default function JiraSyncPage() {
     <AppShell width="narrow">
       <PageHeader
         title="ดึงข้อมูลจาก Jira"
-        description={<>ดึง ticket จาก <span className="text-ink">ascendcommerce-support.atlassian.net</span> มาตรวจในขั้นถัดไปก่อน ยังไม่บันทึกเป็น report จนกว่าคุณจะยืนยัน</>}
+        description="ดึงมาให้ตรวจก่อน ยังไม่บันทึกจนกว่าจะกดยืนยัน"
       />
 
       {!canEdit && (
@@ -115,7 +115,7 @@ export default function JiraSyncPage() {
         {/* Connection */}
         <section className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
-            <h2 className="text-[14px] font-semibold">การเชื่อมต่อ</h2>
+            <h2 className="section-title">การเชื่อมต่อ</h2>
             <p className="text-[13px] text-muted">
               {connected === null && testState.state !== 'error' && 'ยังไม่ได้ทดสอบ'}
               {connected === true && <span className="text-ok">เชื่อมต่อกับ Jira ได้</span>}
@@ -129,16 +129,14 @@ export default function JiraSyncPage() {
 
         {/* Report name */}
         <section className="px-5 py-4">
-          <label htmlFor="report-name" className="text-[14px] font-semibold">ชื่อ report</label>
-          <p className="mb-2 text-[13px] text-muted">ตั้งให้รู้ว่าเป็นรอบไหน เช่น สัปดาห์ที่ 45</p>
-          <input id="report-name" type="text" value={reportName} onChange={e => { setReportName(e.target.value); setNameTouched(true) }} className="field py-2 text-[14px]" />
+          <label htmlFor="report-name" className="section-title display">ชื่อ report</label>
+          <input id="report-name" type="text" value={reportName} onChange={e => { setReportName(e.target.value); setNameTouched(true) }} className="field mt-2 text-[14px]" />
         </section>
 
         {/* Which tickets */}
         <section className="space-y-4 px-5 py-4">
           <div>
-            <h2 className="text-[14px] font-semibold">ticket ที่จะดึง</h2>
-            <p className="text-[13px] text-muted">เลือกแบบสำเร็จรูป กำหนดช่วงวันที่สร้าง หรือแก้ JQL เองในช่องด้านล่าง</p>
+            <h2 className="section-title">ticket ที่จะดึง</h2>
           </div>
 
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="แบบสำเร็จรูป">
@@ -148,7 +146,7 @@ export default function JiraSyncPage() {
                 onClick={() => setJql(p.jql)}
                 title={p.desc}
                 aria-pressed={jql === p.jql}
-                className={jql === p.jql ? 'btn border-accent bg-accent-soft text-accent hover:bg-accent-soft' : 'btn'}
+                className={jql === p.jql ? 'btn btn-on' : 'btn'}
               >
                 {p.label}
               </button>
@@ -213,7 +211,7 @@ export default function JiraSyncPage() {
 
         {/* Next step */}
         <section className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <p className="max-w-[28rem] text-[13px] text-muted">ขั้นถัดไปจะแสดง ticket ที่ดึงมาให้ตรวจ แก้ช่องที่ขาด และเลือกว่าจะบันทึกใบไหน</p>
+          <p className="max-w-[28rem] text-[13px] text-muted">ขั้นถัดไป: ตรวจ แก้ช่องที่ขาด แล้วเลือกใบที่จะบันทึก</p>
           <button onClick={goToValidate} disabled={!jql.trim() || !canEdit} className="btn-primary px-4 py-2 text-[14px]">
             ดึงข้อมูลมาตรวจ
           </button>

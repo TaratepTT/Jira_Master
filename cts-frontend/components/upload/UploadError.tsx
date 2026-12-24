@@ -7,7 +7,7 @@ interface Props {
 
 export default function UploadError({ message, onRetry }: Props) {
   return (
-    <div className="rounded-lg border border-line bg-sunken px-6 py-6 space-y-4">
+    <div role="alert" className="panel space-y-4 border-l-4 border-l-[var(--sign-red)] px-5 py-4">
       <div className="flex gap-3">
         <div className="flex-shrink-0">
           <svg className="h-5 w-5 text-danger mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -16,13 +16,13 @@ export default function UploadError({ message, onRetry }: Props) {
           </svg>
         </div>
         <div className="space-y-0.5">
-          <p className="text-sm font-medium text-danger">เกิดข้อผิดพลาด</p>
+          <p className="text-sm font-medium text-danger">อัปโหลดไม่สำเร็จ</p>
           <p className="text-sm text-danger">{message}</p>
         </div>
       </div>
       <button
         onClick={onRetry}
-        className="w-full rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-danger hover:bg-danger-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+        className="btn"
       >
         ลองใหม่
       </button>

@@ -56,7 +56,7 @@ export default function Tabs({
             >
               {t.label}
               {t.count != null && (
-                <span className={`rounded-full px-1.5 text-[11.5px] num ${
+                <span className={`rounded-sm px-1.5 text-[12px] num ${
                   t.tone === 'danger' ? 'bg-danger-soft text-danger' : t.tone === 'attention' ? 'bg-attention-soft text-attention' : 'bg-sunken text-muted'
                 }`}>{t.count}</span>
               )}

@@ -34,7 +34,7 @@ export default function BacklogPanel() {
   const hp = hover !== null ? rows[hover] : null
 
   return (
-    <section className="panel panel-pad mb-8" aria-labelledby="backlog-title">
+    <section className="panel panel-pad mb-6" aria-labelledby="backlog-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="backlog-title" className="section-title">งานค้างในแต่ละรอบ</h2>
@@ -52,7 +52,7 @@ export default function BacklogPanel() {
         </div>
       </div>
 
-      <div className="relative mt-3 overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="กราฟงานค้าง" className="relative mt-3 overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[600px]" role="img" aria-label="จำนวน ticket ที่ยังเปิดของแต่ละ report">
           {ticks.map(t => (
             <g key={t}>
@@ -99,7 +99,7 @@ export default function BacklogPanel() {
           </div>
         )}
       </div>
-      <p className="mt-2 text-[12px] text-faint">แต่ละแท่งคือ report หนึ่งรอบ นับตามสถานะตอน sync หรือรีเฟรชล่าสุด คลิกแท่งเพื่อเปิด report นั้น</p>
+      <p className="mt-2 text-[12px] text-faint">หนึ่งแท่งคือหนึ่งรอบ คลิกเพื่อเปิด</p>
     </section>
   )
 }

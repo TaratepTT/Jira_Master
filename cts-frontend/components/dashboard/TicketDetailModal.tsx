@@ -150,7 +150,7 @@ export default function TicketDetailModal({
       })
       .catch(() => {
         setAllowedStatuses([])
-        setStatusNote('ดึงรายการสถานะที่เปลี่ยนได้ไม่สำเร็จ — เปลี่ยนสถานะไม่ได้ในตอนนี้')
+        setStatusNote('ดึงรายการสถานะที่เปลี่ยนได้ไม่สำเร็จ เปลี่ยนสถานะไม่ได้ในตอนนี้')
       })
   }
 
@@ -276,7 +276,7 @@ export default function TicketDetailModal({
               Ticket
               {nav && nav.total > 1 && (
                 <span className="ml-2 font-medium text-muted">
-                  {nav.label ? `${nav.label} · ` : ''}{nav.index + 1} / {nav.total}
+                  {nav.label ? `${nav.label}, ` : ''}{nav.index + 1} / {nav.total}
                 </span>
               )}
             </p>
@@ -292,7 +292,7 @@ export default function TicketDetailModal({
               </svg>
             </a>
             {missing.length > 0 && (
-              <p className="mt-1 text-[11px] text-attention">ยังไม่กรอก: {missing.join(', ')}</p>
+              <p className="mt-1 text-[12px] text-attention">ยังไม่กรอก: {missing.join(', ')}</p>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -367,26 +367,26 @@ export default function TicketDetailModal({
                         <option key={st} value={st}>{`${st} (ผ่านคิว ${queuedPaths[st].length} ขั้น)`}</option>
                       ))}
                   </select>
-                  {allowedStatuses === null && <p className="mt-1 flex items-center gap-1.5 text-[11px] text-faint"><Spinner />กำลังดึงสถานะที่เปลี่ยนได้จาก Jira...</p>}
-                  {statusNote && <p className="mt-1 text-[11px] text-attention">{statusNote}</p>}
+                  {allowedStatuses === null && <p className="mt-1 flex items-center gap-1.5 text-[12px] text-faint"><Spinner />กำลังดึงสถานะที่เปลี่ยนได้จาก Jira...</p>}
+                  {statusNote && <p className="mt-1 text-[12px] text-attention">{statusNote}</p>}
                   {liveStatus && liveStatus !== ticket.status && (
-                    <p className="mt-1 text-[11px] text-accent">
-                      ใน Jira ตอนนี้เป็น &quot;{liveStatus}&quot; (report นี้บันทึกไว้ว่า &quot;{ticket.status}&quot;) — กด &quot;รีเฟรชจาก Jira&quot; ด้านบนเพื่ออัปเดตทั้ง report
+                    <p className="mt-1 text-[12px] text-accent">
+                      ใน Jira ตอนนี้เป็น &quot;{liveStatus}&quot; (report นี้บันทึกไว้ว่า &quot;{ticket.status}&quot;) กด &quot;รีเฟรชจาก Jira&quot; ด้านบนเพื่ออัปเดตทั้ง report
                     </p>
                   )}
                   {queuedPaths[draft.status] && draft.status !== currentStatus && (
                     <div className="mt-2 rounded-lg border border-line bg-accent-soft px-2.5 py-2">
-                      <p className="text-[11px] font-medium text-accent">
+                      <p className="text-[12px] font-medium text-accent">
                         ระบบจะเปลี่ยนสถานะต่อเนื่องตามคิว: {[currentStatus, ...queuedPaths[draft.status]].join(' → ')}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-muted">
+                      <p className="mt-0.5 text-[12px] text-muted">
                         แต่ละขั้นเขียนลง Jira จริงตามลำดับ ถ้าขั้นใดไม่ผ่าน (เช่น บัญชีไม่มีสิทธิ์) คิวจะหยุดที่ขั้นนั้นและ Dashboard จะแสดงสถานะที่ไปถึงจริง
                       </p>
                     </div>
                   )}
                   {draft.status !== currentStatus && transitionDetails[reqKey(draft.status)]?.resolutionOptions && (
                     <div className="mt-2">
-                      <p className="text-[11px] font-medium text-faint mb-1">Resolution ที่ Jira ต้องการสำหรับสถานะนี้</p>
+                      <p className="text-[12px] font-medium text-faint mb-1">Resolution ที่ Jira ต้องการสำหรับสถานะนี้</p>
                       <select
                         value={transitionResolution || transitionDetails[reqKey(draft.status)].resolutionDefault || ''}
                         onChange={e => setTransitionResolution(e.target.value)}
@@ -397,13 +397,13 @@ export default function TicketDetailModal({
                     </div>
                   )}
                   {draft.status !== currentStatus && transitionDetails[reqKey(draft.status)]?.needs && (
-                    <p className="mt-1.5 text-[11px] text-attention">
-                      Jira ต้องการข้อมูลเพิ่มสำหรับสถานะนี้: {transitionDetails[reqKey(draft.status)].needs!.join(', ')} — ถ้าบันทึกไม่ผ่าน ให้กรอกใน Jira โดยตรง
+                    <p className="mt-1.5 text-[12px] text-attention">
+                      Jira ต้องการข้อมูลเพิ่มสำหรับสถานะนี้: {transitionDetails[reqKey(draft.status)].needs!.join(', ')} ถ้าบันทึกไม่ผ่าน ให้กรอกใน Jira โดยตรง
                     </p>
                   )}
                 </>
               ) : (
-                <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${statusBadge(ticket.status)}`}>
+                <span className={`inline-block px-2 py-0.5 rounded-sm text-xs font-medium ${statusBadge(ticket.status)}`}>
                   {ticket.status}
                 </span>
               )}
@@ -481,7 +481,7 @@ export default function TicketDetailModal({
             <div className="rounded-lg border border-line p-3 space-y-3">
               <p className="text-xs font-semibold text-muted">ข้อมูลใน Jira ที่บาง workflow บังคับให้กรอกก่อนเปลี่ยนสถานะ</p>
               {extra === null && <div className="h-10 animate-pulse rounded-lg bg-sunken" />}
-              {extraError && <p className="text-[11px] text-attention">{extraError}</p>}
+              {extraError && <p className="text-[12px] text-attention">{extraError}</p>}
               <div className="grid grid-cols-2 gap-3">
                 {(extra ?? []).map(f => {
                   const d = extraDraft[f.id] ?? draftFromMeta(f)
@@ -520,12 +520,12 @@ export default function TicketDetailModal({
                       ) : (
                         <div className="space-y-1.5">
                           <select value={d.id} onChange={e => setD({ id: e.target.value, childId: '' })} className={selCls}>
-                            <option value="">— ไม่ระบุ —</option>
+                            <option value="">ไม่ระบุ</option>
                             {f.options.map(o => <option key={o.id} value={o.id}>{o.value}</option>)}
                           </select>
                           {f.kind === 'option-with-child' && parent?.children && parent.children.length > 0 && (
                             <select value={d.childId} onChange={e => setD({ childId: e.target.value })} className={selCls}>
-                              <option value="">— ไม่ระบุ —</option>
+                              <option value="">ไม่ระบุ</option>
                               {parent.children.map(c => <option key={c.id} value={c.id}>{c.value}</option>)}
                             </select>
                           )}
@@ -536,7 +536,7 @@ export default function TicketDetailModal({
                 })}
               </div>
               {extraMissing.length > 0 && (
-                <p className="text-[11px] text-faint">ไม่พบ field ในหน้าแก้ไขของ Jira (หรือไม่รองรับชนิดนี้): {extraMissing.join(', ')}</p>
+                <p className="text-[12px] text-faint">ไม่พบ field ในหน้าแก้ไขของ Jira (หรือไม่รองรับชนิดนี้): {extraMissing.join(', ')}</p>
               )}
             </div>
           )}
@@ -627,10 +627,10 @@ export default function TicketDetailModal({
           )}
 
           {editing && identity && (
-            <p className="text-[11px] text-faint">
+            <p className="text-[12px] text-faint">
               {identity.jiraAs === 'user' && identity.jiraUser
                 ? <>จะบันทึกลง Jira ในชื่อ <strong className="text-muted">{identity.jiraUser}</strong> (บัญชี Jira ของคุณ)</>
-                : <>จะบันทึกลง Jira ด้วยบัญชีกลางของระบบ — เชื่อมบัญชี Jira ของคุณเองได้ที่หน้า &quot;บัญชีของฉัน&quot;</>}
+                : <>จะบันทึกลง Jira ด้วยบัญชีกลางของระบบ เชื่อมบัญชี Jira ของคุณเองได้ที่หน้า &quot;บัญชีของฉัน&quot;</>}
               {identity.jiraNotice && <span className="block text-attention">{identity.jiraNotice}</span>}
             </p>
           )}

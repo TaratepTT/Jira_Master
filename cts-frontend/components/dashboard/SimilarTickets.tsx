@@ -61,7 +61,7 @@ export default function SimilarTickets({
                     )}
                     <a href={jiraBrowseUrl(s.key)} target="_blank" rel="noopener noreferrer" className="btn-quiet ml-auto">เปิดใน Jira</a>
                   </div>
-                  <p className="text-[11px] text-faint">จาก report &quot;{s.reportName}&quot;, ประเภท {s.typeOfIssue || 'ไม่ระบุ'}, สถานะ {s.status}</p>
+                  <p className="text-[12px] text-faint">จาก report &quot;{s.reportName}&quot;, ประเภท {s.typeOfIssue || 'ไม่ระบุ'}, สถานะ {s.status}</p>
                 </div>
               )}
             </li>

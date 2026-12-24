@@ -70,7 +70,7 @@ export default function ViewsMenu({
         <svg className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
       </button>
       {open && (
-        <div className="absolute right-0 z-30 mt-1.5 w-80 rounded-lg border border-line bg-surface p-2 shadow-lg">
+        <div className="absolute right-0 z-30 mt-1.5 w-80 panel p-2 shadow-lg">
           {views === null ? (
             <div className="m-2 h-8 animate-pulse rounded bg-sunken" />
           ) : (

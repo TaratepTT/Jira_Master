@@ -141,7 +141,7 @@ function EditableSelect({
         onBlur={() => setEditing(false)}
         className="w-full min-w-[120px] rounded border border-accent bg-surface px-1.5 py-1 text-xs text-ink outline-none"
       >
-        <option value="">— เลือก —</option>
+        <option value="">เลือก</option>
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
     )
@@ -173,7 +173,7 @@ function ValidateScreenInner() {
 
   useEffect(() => {
     if (!jql) {
-      setLoadState({ state: 'error', message: 'ไม่พบ JQL — กลับไปตั้งค่าที่หน้า Jira Sync' })
+      setLoadState({ state: 'error', message: 'ไม่พบ JQL กลับไปตั้งค่าที่หน้าดึงข้อมูลจาก Jira' })
       return
     }
     api.post('/api/jira/preview-all', { jql })
@@ -325,7 +325,7 @@ function ValidateScreenInner() {
         <AppNav />
         <div className="mx-auto max-w-sm space-y-3 px-4 py-32 text-center">
           <p className="font-medium text-danger">{loadState.message}</p>
-          <Link href="/jira" className="link text-[14px]">กลับไปแก้เงื่อนไขการ sync</Link>
+          <Link href="/jira" className="link text-[14px]">กลับไปแก้เงื่อนไขการดึง</Link>
         </div>
       </div>
     )
@@ -341,18 +341,18 @@ function ValidateScreenInner() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <AppNav />
-      <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-10 space-y-6">
+      <main id="main" tabIndex={-1} className="max-w-[1400px] space-y-5 px-4 py-6 outline-none sm:px-8 lg:py-8">
         <PageHeader
-          back={{ href: '/jira', label: 'แก้เงื่อนไขการ sync' }}
+          back={{ href: '/jira', label: 'แก้เงื่อนไขการดึง' }}
           title="ตรวจข้อมูลก่อนบันทึก"
-          description={<>report: <span className="text-ink">{reportName}</span> คลิกช่องในตารางเพื่อแก้ ใบที่ข้อมูลครบจะถูกเลือกไว้ให้</>}
+          description={<>จะบันทึกชื่อ <span className="text-ink">{reportName}</span></>}
         />
 
-        <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-4">
+        <dl className="grid grid-cols-2 overflow-hidden panel sm:grid-cols-4">
           {ledger.map((c, i) => (
             <div key={c.label} className={`border-line px-4 py-3 ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t sm:border-t-0' : ''} ${i === 2 ? 'sm:border-l' : ''}`}>
               <dt className="text-[12px] text-muted">{c.label}</dt>
-              <dd className={`mt-1 text-[22px] font-semibold leading-none num ${c.tone ?? 'text-ink'}`} data-testid={`ledger-${i}`}>{c.value}</dd>
+              <dd className={`mt-1 text-[22px] display leading-none num ${c.tone ?? 'text-ink'}`} data-testid={`ledger-${i}`}>{c.value}</dd>
             </div>
           ))}
         </dl>
@@ -367,7 +367,7 @@ function ValidateScreenInner() {
         )}
 
         {carryFieldCount > 0 && (
-          <div className="rounded-lg border border-line bg-surface px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className="panel px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
             <p className="text-[14px] text-ink">
               <strong>{carryTicketCount} ticket</strong> เคยกรอกข้อมูลไว้ใน report ก่อนหน้า ({carryFieldCount} ช่อง) แต่ใน Jira ยังว่าง
               <span className="mt-0.5 block text-[13px] text-muted">
@@ -384,9 +384,8 @@ function ValidateScreenInner() {
         )}
 
         {invalidCount > 0 && (
-          <div className="rounded-lg border border-line bg-surface px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className="panel flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[var(--sign-amber)] px-4 py-3">
             <p className="flex items-start gap-3 text-[14px]">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-attention" aria-hidden />
               <span><strong>{invalidCount} ticket</strong> ข้อมูลไม่ครบ คลิกช่องในตารางเพื่อแก้ แล้วใบนั้นจะย้ายไปกลุ่ม &quot;ข้อมูลครบ&quot; เอง</span>
             </p>
             <button onClick={() => setViewFilter('invalid')} className="btn whitespace-nowrap">ดูเฉพาะใบที่ไม่ครบ</button>
@@ -400,9 +399,9 @@ function ValidateScreenInner() {
                 key={f}
                 onClick={() => setViewFilter(f)}
                 aria-pressed={viewFilter === f}
-                className={`border-l border-line-strong px-3 py-1.5 first:border-l-0 transition-colors ${viewFilter === f ? 'bg-sunken text-ink' : 'bg-surface text-muted hover:text-ink'}`}
+                className={`border-l border-line-strong px-3 py-1.5 first:border-l-0 transition-colors ${viewFilter === f ? 'bg-ink text-paper' : 'bg-surface text-muted hover:text-ink'}`}
               >
-                {f === 'all' ? 'ทั้งหมด' : f === 'valid' ? 'ข้อมูลครบ' : 'ไม่ครบ'} <span className="num text-faint">{f === 'all' ? tickets.length : f === 'valid' ? validCount : invalidCount}</span>
+                {f === 'all' ? 'ทั้งหมด' : f === 'valid' ? 'ข้อมูลครบ' : 'ไม่ครบ'} <span className="num opacity-80">{f === 'all' ? tickets.length : f === 'valid' ? validCount : invalidCount}</span>
               </button>
             ))}
           </div>
@@ -422,8 +421,8 @@ function ValidateScreenInner() {
         </div>
 
         <div className="panel overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm table-fixed">
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[1180px] text-[13.5px] table-fixed">
               <colgroup>
                 <col className="w-10" />
                 <col className="w-24" />
@@ -433,11 +432,11 @@ function ValidateScreenInner() {
                 <col className="w-32" />
                 <col className="w-40" />
                 <col className="w-40" />
-                <col className="w-28" />
+                <col className="w-44" />
               </colgroup>
               <thead>
                 <tr className="border-b border-line bg-sunken">
-                  <th className="py-2.5 px-3"></th>
+                  <th className="py-2.5 px-3"><span className="sr-only">เลือก</span></th>
                   <th className="text-left py-2.5 px-3 text-xs font-medium text-muted">Key</th>
                   <th className="text-left py-2.5 px-3 text-xs font-medium text-muted">Summary</th>
                   <th className="text-left py-2.5 px-3 text-xs font-medium text-muted">BU</th>
@@ -453,7 +452,7 @@ function ValidateScreenInner() {
                   <Fragment key={t.key}>
                   <tr
                     className={`border-b border-line transition-colors align-top ${
-                      !t.valid ? 'bg-sunken' : ''
+                      !t.valid ? 'shadow-[inset_4px_0_0_var(--sign-amber)]' : ''
                     }`}
                   >
                     <td className="py-2 px-3">
@@ -461,7 +460,8 @@ function ValidateScreenInner() {
                         type="checkbox"
                         checked={selected.has(t.key)}
                         onChange={() => toggleOne(t.key)}
-                        className="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent"
+                        aria-label={`เลือก ${t.key}`}
+                        className="h-4 w-4 rounded border-line-strong accent-[var(--accent)]"
                       />
                     </td>
                     <td className="py-2 px-3 font-medium text-accent whitespace-nowrap">
@@ -471,7 +471,7 @@ function ValidateScreenInner() {
                           <button
                             onClick={() => setCarryOpen(o => (o === t.key ? null : t.key))}
                             title="มีค่าจาก report ก่อนหน้า"
-                            className="ml-1 rounded-full bg-accent-soft px-1.5 text-[10px] font-semibold text-accent hover:bg-accent-soft"
+                            className="ml-1 rounded-sm bg-accent-soft px-1.5 text-[12px] font-semibold text-accent hover:bg-accent-soft"
                           >
                             ↺ {pendingCarry(t).length}
                           </button>
@@ -492,7 +492,7 @@ function ValidateScreenInner() {
                       {!t.typeOfIssue && t.suggestedCategory && (
                         <button
                           onClick={() => editField(t.key, 'typeOfIssue', t.suggestedCategory!)}
-                          className="mt-1 flex items-center gap-1 text-[10px] font-medium text-accent hover:underline"
+                          className="mt-1 flex items-center gap-1 text-[12px] font-medium text-accent hover:underline"
                         >
                           <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
@@ -517,7 +517,7 @@ function ValidateScreenInner() {
                           ))}
                         </div>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-ok">
+                        <span className="inline-flex items-center gap-1 text-[12px] text-ok">
                           <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5"/></svg>
                           ครบถ้วน
                         </span>
@@ -531,16 +531,16 @@ function ValidateScreenInner() {
                         <p className="text-xs font-semibold text-ink mb-2">ค่าจาก report ก่อนหน้าของ {t.key}</p>
                         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                           {pendingCarry(t).map(f => (
-                            <div key={f} className="rounded-lg border border-line bg-surface p-2.5 text-xs">
+                            <div key={f} className="panel p-2.5 text-xs">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <p className="font-medium text-muted">{CARRY_LABEL[f]}</p>
                                   <p className="text-ink break-words line-clamp-3">{t.carryOver![f]!.value}</p>
-                                  <p className="text-[10px] text-faint mt-0.5">จาก &quot;{t.carryOver![f]!.reportName}&quot;</p>
+                                  <p className="text-[12px] text-faint mt-0.5">จาก &quot;{t.carryOver![f]!.reportName}&quot;</p>
                                 </div>
                                 <button
                                   onClick={() => applyCarry(t.key, [f])}
-                                  className="shrink-0 rounded-md border border-line-strong px-2 py-0.5 text-[11px] text-accent hover:bg-indigo-50"
+                                  className="btn py-1 shrink-0"
                                 >
                                   ใช้ค่านี้
                                 </button>
@@ -549,8 +549,8 @@ function ValidateScreenInner() {
                           ))}
                         </div>
                         <div className="mt-2 flex gap-4">
-                          <button onClick={() => { applyCarry(t.key); setCarryOpen(null) }} className="text-[11px] font-medium text-accent hover:underline">ใช้ทั้งหมดของใบนี้</button>
-                          <button onClick={() => setCarryOpen(null)} className="text-[11px] text-muted hover:underline">ปิด</button>
+                          <button onClick={() => { applyCarry(t.key); setCarryOpen(null) }} className="text-[12px] font-medium text-accent hover:underline">ใช้ทั้งหมดของใบนี้</button>
+                          <button onClick={() => setCarryOpen(null)} className="text-[12px] text-muted hover:underline">ปิด</button>
                         </div>
                       </td>
                     </tr>
@@ -571,9 +571,9 @@ function ValidateScreenInner() {
           </div>
         )}
 
-        <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line-strong bg-surface px-4 py-3 shadow-lg">
+        <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line-strong bg-surface px-4 py-3 pop">
           <p className="text-[14px] text-muted">
-            จะบันทึก <strong className="num text-ink">{selected.size}</strong> จาก <span className="num">{tickets.length}</span> tickets เป็น report ใหม่
+            จะบันทึก <strong className="num text-ink">{selected.size}</strong> จาก <span className="num">{tickets.length}</span> ใบ
           </p>
           <button
             onClick={handleConfirm}

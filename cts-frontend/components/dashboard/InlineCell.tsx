@@ -44,7 +44,7 @@ export default function InlineCell({
       disabled={status?.state === 'saving'}
       className={cls}
     >
-      {!options.includes(draft) && <option value={draft}>{draft || '— เลือก —'}</option>}
+      {!options.includes(draft) && <option value={draft}>{draft || 'เลือก'}</option>}
       {options.map(o => <option key={o} value={o}>{o}</option>)}
     </select>
   ) : multiline ? (
@@ -83,7 +83,7 @@ export default function InlineCell({
       {field}
       {status && (
         <p
-          className={`mt-0.5 text-[11px] ${status.state === 'error' ? 'text-danger' : status.state === 'saved' ? 'text-ok' : 'text-faint'}`}
+          className={`mt-0.5 text-[12px] ${status.state === 'error' ? 'text-danger' : status.state === 'saved' ? 'text-ok' : 'text-faint'}`}
           role={status.state === 'error' ? 'alert' : undefined}
           title={status.state === 'error' ? status.message : undefined}
         >

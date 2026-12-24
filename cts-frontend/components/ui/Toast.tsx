@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={{ show, undoable }}>
       {children}
       {mounted && createPortal(
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[110] flex flex-col items-center gap-2 p-4 sm:items-end" role="region" aria-label="การแจ้งเตือน">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[110] flex flex-col items-center gap-2 p-4 sm:items-end" role="region" aria-label="ข้อความล่าสุด">
           {items.map(t => <ToastView key={t.id} item={t} onDone={() => dismiss(t.id)} />)}
         </div>,
         document.body,

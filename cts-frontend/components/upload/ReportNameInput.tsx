@@ -10,7 +10,7 @@ export default function ReportNameInput({ value, onChange, disabled }: Props) {
   return (
     <div className="space-y-1">
       <label htmlFor="report-name" className="block text-sm font-medium text-ink">
-        ชื่อ Report
+        ชื่อ report
       </label>
       <input
         id="report-name"
@@ -18,17 +18,9 @@ export default function ReportNameInput({ value, onChange, disabled }: Props) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        placeholder="เช่น CTS Weekly Report — W38 2026"
+        placeholder="เช่น สัปดาห์ 14 – 20 ธ.ค. 2569"
         maxLength={100}
-        className={[
-          'w-full rounded-lg border px-3.5 py-2.5 text-sm text-ink',
-          'placeholder:text-slate-400 dark:placeholder:text-slate-500',
-          'outline-none transition-colors',
-          'focus:border-accent  ',
-          disabled
-            ? 'cursor-not-allowed border-line bg-sunken text-faint'
-            : 'border-line-strong bg-surface hover:border-slate-400',
-        ].join(' ')}
+        className="field text-[14px] disabled:bg-sunken"
       />
     </div>
   )

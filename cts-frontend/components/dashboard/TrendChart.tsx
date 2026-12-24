@@ -76,7 +76,7 @@ function StackedBars({ points }: { points: LinePoint[] }) {
   const every = Math.max(1, Math.ceil(points.length / 10))
   const hp = hover !== null ? points[hover] : null
   return (
-    <div className="relative overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="กราฟ ticket ที่สร้างใหม่" className="relative overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[600px]" role="img" aria-label="จำนวน ticket ที่สร้างในแต่ละช่วง แยกเป็นปิดแล้วและยังเปิด">
         {ticks.map(t => (
           <g key={t}>
@@ -213,7 +213,7 @@ export default function TrendChart({ tickets }: TrendChartProps) {
       </div>
 
       {ticketsWithDate.length === 0 ? (
-        <p className="py-10 text-center text-[13px] text-faint">ยังไม่มีวันที่สร้างของ ticket — sync ข้อมูลจาก Jira ใหม่อีกครั้ง</p>
+        <p className="py-10 text-center text-[13px] text-faint">ยังไม่มีวันที่สร้างของ ticket sync ข้อมูลจาก Jira ใหม่อีกครั้ง</p>
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-muted">

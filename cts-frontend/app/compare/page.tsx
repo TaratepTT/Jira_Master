@@ -41,7 +41,7 @@ function KpiCard({ k }: { k: CompareKpi }) {
   return (
     <div className="px-4 py-3.5">
       <p className="text-[12px] text-muted">{k.label}</p>
-      <p className="mt-1 text-[24px] font-semibold leading-none text-ink num">{fmt(k.current)}</p>
+      <p className="mt-1 text-[24px] display leading-none text-ink num">{fmt(k.current)}</p>
       <p className="mt-2 text-[12px]">
         <span className={`font-medium ${tone}`}>{k.delta !== 0 && <span aria-hidden>{arrow} </span>}{deltaText}</span>
         <span className="text-faint"> จาก {fmt(k.base)}</span>
@@ -55,7 +55,7 @@ function BreakdownCard({ t, baseLabel, currentLabel }: { t: CompareTable; baseLa
   const max = Math.max(1, ...t.rows.map(r => Math.max(r.base, r.current)))
   return (
     <div className="panel panel-pad">
-      <h3 className="mb-3 text-[14px] font-semibold text-ink">{t.label}</h3>
+      <h2 className="section-title mb-3">{t.label}</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -91,7 +91,7 @@ function BreakdownCard({ t, baseLabel, currentLabel }: { t: CompareTable; baseLa
 
 function KeyLink({ k }: { k: string }) {
   return (
-    <a href={jiraBrowseUrl(k)} target="_blank" rel="noopener noreferrer" className="key whitespace-nowrap text-accent hover:underline">
+    <a href={jiraBrowseUrl(k)} target="_blank" rel="noopener noreferrer" className="key-link whitespace-nowrap">
       {k}
     </a>
   )
@@ -102,7 +102,7 @@ function ListCard<T>({ title, hint, list, render, open }: {
 }) {
   if (list.total === 0) return null
   return (
-    <details open={open} className="rounded-lg border border-line bg-surface group">
+    <details open={open} className="panel group">
       <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-5 py-4">
         <div>
           <p className="text-[14px] font-semibold text-ink">{title} <span className="font-normal text-muted num">({list.total})</span></p>
@@ -166,7 +166,7 @@ function CompareInner() {
   // 2) compare whenever both sides are chosen (ignore answers that arrive out of order)
   useEffect(() => {
     if (!baseId || !currentId) { setData(null); return }
-    if (baseId === currentId) { setData(null); setError('เลือก report เดียวกันสองฝั่งไม่ได้ — เลือกคนละ report'); return }
+    if (baseId === currentId) { setData(null); setError('สองฝั่งเป็น report เดียวกัน เลือกคนละ report'); return }
     const mine = ++seq.current
     setLoading(true); setError('')
     compareReportsApi(baseId, currentId)
@@ -178,11 +178,11 @@ function CompareInner() {
   }, [baseId, currentId])
 
   const label = (r: ReportOption) => `${r.name} (${r.totalTickets} ticket, ${fmtDate(r.createdAt)})`
-  const selectCls = 'field py-2 text-[14px]'
+  const selectCls = 'field text-[14px]'
 
   return (
     <AppShell>
-      <PageHeader title="เปรียบเทียบ report" description="ดูว่าระหว่างสอง report อะไรเปลี่ยนไปบ้าง เช่น สัปดาห์นี้เทียบสัปดาห์ก่อน" />
+      <PageHeader title="เปรียบเทียบ report" />
       <div className="space-y-6">
         {reports === null ? (
           <Belt />
@@ -197,9 +197,9 @@ function CompareInner() {
             <section className="panel panel-pad">
               <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] items-end">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">report ก่อนหน้า (ฐานเปรียบเทียบ)</label>
-                  <select value={baseId} onChange={e => setBaseId(e.target.value)} className={selectCls}>
-                    <option value="">— เลือก —</option>
+                  <label htmlFor="cmp-base" className="text-[13px] font-medium text-ink">รอบก่อน</label>
+                  <select id="cmp-base" value={baseId} onChange={e => setBaseId(e.target.value)} className={selectCls}>
+                    <option value="">เลือก</option>
                     {reports.map(r => <option key={r.id} value={r.id}>{label(r)}</option>)}
                   </select>
                 </div>
@@ -207,12 +207,12 @@ function CompareInner() {
                   onClick={() => { setBaseId(currentId); setCurrentId(baseId) }}
                   title="สลับสองฝั่ง"
                   aria-label="สลับสองฝั่ง"
-                  className="btn h-[38px]"
+                  className="btn"
                 >สลับ</button>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted">report ล่าสุด (ที่ต้องการดู)</label>
-                  <select value={currentId} onChange={e => setCurrentId(e.target.value)} className={selectCls}>
-                    <option value="">— เลือก —</option>
+                  <label htmlFor="cmp-cur" className="text-[13px] font-medium text-ink">รอบที่ต้องการดู</label>
+                  <select id="cmp-cur" value={currentId} onChange={e => setCurrentId(e.target.value)} className={selectCls}>
+                    <option value="">เลือก</option>
                     {reports.map(r => <option key={r.id} value={r.id}>{label(r)}</option>)}
                   </select>
                 </div>
@@ -243,16 +243,15 @@ function CompareInner() {
                   </div>
                   <p className="border-t border-line pt-3 text-xs text-muted leading-relaxed">
                     {data.overlap.both > 0 ? (
-                      <>อยู่ในทั้งสอง report <strong>{data.overlap.both}</strong> ticket, ใหม่ใน report ล่าสุด <strong>{data.overlap.onlyCurrent}</strong>, หายไปจาก report ล่าสุด <strong>{data.overlap.onlyBase}</strong> (อาจเพราะ JQL/ช่วงเวลาของสอง report ต่างกัน)</>
+                      <>อยู่ในทั้งสอง report <strong>{data.overlap.both}</strong> ticket, ใหม่ใน report ล่าสุด <strong>{data.overlap.onlyCurrent}</strong>, หายไปจาก report ล่าสุด <strong>{data.overlap.onlyBase}</strong></>
                     ) : (
                       <span className="text-attention">ไม่มี ticket ซ้ำกันเลยระหว่างสอง report จึงเห็นได้เฉพาะการเปลี่ยนของภาพรวม (ไม่มีรายการที่เปลี่ยนสถานะ)</span>
                     )}
-                    {' '}ตัวเลขทั้งหมดคือ ticket ที่อยู่ในแต่ละ report ตอน sync
                   </p>
                 </section>
 
                 {/* KPIs */}
-                <section className="grid grid-cols-2 divide-x divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
+                <section className="grid grid-cols-2 divide-x divide-y divide-line overflow-hidden panel sm:grid-cols-3 lg:grid-cols-5 lg:divide-y-0">
                   {data.kpis.map(k => <KpiCard key={k.id} k={k} />)}
                 </section>
 
@@ -264,7 +263,7 @@ function CompareInner() {
                   render={c => (
                     <div className="flex items-start gap-3 flex-wrap">
                       <KeyLink k={c.key} />
-                      <span className="text-muted min-w-0 flex-1 break-words">{c.summary}</span>
+                      <span className="order-last basis-full break-words text-muted sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">{c.summary}</span>
                       <span className="text-xs whitespace-nowrap">
                         <span className="rounded bg-sunken px-1.5 py-0.5 text-muted">{c.from}</span>
                         <span className="mx-1 text-faint">→</span>
@@ -280,7 +279,7 @@ function CompareInner() {
                   render={t => (
                     <div className="flex items-start gap-3 flex-wrap">
                       <KeyLink k={t.key} />
-                      <span className="text-muted min-w-0 flex-1 break-words">{t.summary}</span>
+                      <span className="order-last basis-full break-words text-muted sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">{t.summary}</span>
                       <span className="text-xs text-faint whitespace-nowrap">{t.category}, {t.status}</span>
                     </div>
                   )}
@@ -292,7 +291,7 @@ function CompareInner() {
                   render={t => (
                     <div className="flex items-start gap-3 flex-wrap">
                       <KeyLink k={t.key} />
-                      <span className="text-muted min-w-0 flex-1 break-words">{t.summary}</span>
+                      <span className="order-last basis-full break-words text-muted sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">{t.summary}</span>
                       <span className="text-xs text-faint whitespace-nowrap">{t.category}, {t.status}</span>
                     </div>
                   )}

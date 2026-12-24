@@ -20,8 +20,8 @@ import AgingPanel from '@/components/dashboard/AgingPanel'
 import FlowPanel from '@/components/dashboard/FlowPanel'
 import EscalationPanel from '@/components/dashboard/EscalationPanel'
 import SlaPanel from '@/components/dashboard/SlaPanel'
-import Roll from '@/components/ui/Roll'
-import TicketLine, { stageColor } from '@/components/dashboard/TicketLine'
+import Fold from '@/components/ui/Fold'
+import TicketLine from '@/components/dashboard/TicketLine'
 import DonutCard from '@/components/dashboard/DonutCard'
 import RankBars from '@/components/dashboard/RankBars'
 import MultiSelectFilter from '@/components/dashboard/MultiSelectFilter'
@@ -135,7 +135,7 @@ export default function DashboardPage() {
 
   // ── Resizable columns for the Issue Detail table ────────────
   const [colWidths, setColWidths] = useState<Record<string, number>>({
-    key: 110, summary: 220, businessUnit: 130, status: 120,
+    key: 110, summary: 220, businessUnit: 120, status: 165,
     typeOfIssue: 130, rootCause: 220, resolution: 220, deployDate: 110,
   })
   const resizingRef = useRef<{ col: string; startX: number; startWidth: number } | null>(null)
@@ -180,7 +180,7 @@ export default function DashboardPage() {
       if (r.statusChanged > 8) details.push(`… และอีก ${r.statusChanged - 8} ticket`)
       if (r.filledFields) details.push(`เติมช่องที่ว่างจากข้อมูลใน Jira ${r.filledFields} ช่อง`)
       if (r.missing.length) details.push(`ไม่พบใน Jira (ถูกลบ/ย้าย): ${r.missing.slice(0, 10).join(', ')}${r.missing.length > 10 ? ' …' : ''}`)
-      setRefreshMsg({ ok: true, text: `${r.message} (ตรวจ ${r.checked} · เปลี่ยนสถานะ ${r.statusChanged})`, details })
+      setRefreshMsg({ ok: true, text: `${r.message} (ตรวจ ${r.checked}, เปลี่ยนสถานะ ${r.statusChanged})`, details })
       const fresh = await api.get(`/api/reports/${id}`)
       setData(fresh.data)
     } catch (e: unknown) {
@@ -448,14 +448,13 @@ export default function DashboardPage() {
   if (!data) return (
     <div className="min-h-screen bg-paper">
       <AppNav />
-      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-16"><RoadScene label="กำลังขนข้อมูล report มาให้" /></div>
+      <div className="max-w-[1400px] px-4 py-6 sm:px-8 lg:py-8"><RoadScene label="กำลังขนข้อมูล report มาให้" /></div>
     </div>
   )
 
   const { aggregations: ag, totalTickets, name, createdAt } = data
   const asOf = new Date(data.refreshedAt ?? createdAt)
   const closedN = data.tickets.filter(t => isClosedStatus(t.status)).length
-  const openN = totalTickets - closedN
   const l3N = ag.l3Tickets.length
   const ages = openTicketAges(data.tickets, asOf)
   const over14 = ages.filter(a => a.days > 14).length
@@ -468,24 +467,11 @@ export default function DashboardPage() {
   const thaiDate = (d: string | Date) => new Date(d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
   const thaiDateTime = (d: string | Date) => new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-  const ledger: Array<{ label: string; value: string; tone?: 'attention' | 'danger'; onClick?: () => void; hint?: string }> = [
-    { label: 'ticket ใน report', value: totalTickets.toLocaleString() },
-    { label: 'ปิดแล้ว', value: `${pct(closedN, totalTickets)}%`, hint: `${closedN} ใบ` },
-    { label: 'ยังเปิดอยู่', value: openN.toLocaleString() },
-    { label: 'ค้างเกิน 14 วัน', value: over14.toLocaleString(), tone: over14 ? 'attention' : undefined },
-    { label: 'อยู่ที่ L3', value: l3N.toLocaleString(), tone: l3N ? 'danger' : undefined },
-    {
-      label: 'ข้อมูลยังไม่ครบ', value: incompleteCount.toLocaleString(), tone: incompleteCount ? 'attention' : undefined,
-      onClick: incompleteCount ? () => pickAndShow({ incomplete: true }) : undefined, hint: incompleteCount ? 'ดูในตาราง' : undefined,
-    },
-  ]
-  const toneText = { attention: 'text-attention', danger: 'text-danger' } as const
-
   return (
     <div className="min-h-screen bg-paper text-ink">
       <AppNav />
 
-      <main className="cr-enter mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-10 space-y-10">
+      <main id="main" tabIndex={-1} className="max-w-[1400px] space-y-6 px-4 py-6 outline-none sm:px-8 lg:py-8">
         <PageHeader
           back={{ href: '/', label: 'รายงาน' }}
           title={name}
@@ -530,7 +516,7 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="round-title" className="section-title">ขั้นต่อไปของรอบนี้</h2>
-                <p className="section-note mt-0.5">report ถูกบันทึกแล้ว เหลืออีก 3 ขั้นก่อนนำไปประชุม</p>
+                
               </div>
               <button onClick={() => setIsNewRound(false)} className="btn-quiet">ซ่อน</button>
             </div>
@@ -557,7 +543,7 @@ export default function DashboardPage() {
               ].map((st, i) => (
                 <li key={i} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="flex items-start gap-3">
-                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold num ${st.done ? 'border-ok bg-ok-soft text-ok' : 'border-line-strong text-muted'}`}>{st.done ? '✓' : i + 1}</span>
+                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold num ${st.done ? 'border-ok bg-ok-soft text-ok' : 'border-line-strong text-muted'}`}>{st.done ? '✓' : i + 1}</span>
                     <div>
                       <p className={`text-[14px] font-medium ${st.done ? 'text-muted line-through' : ''}`}>{st.title}</p>
                       <p className="text-[12px] text-faint">{st.note}</p>
@@ -569,40 +555,6 @@ export default function DashboardPage() {
             </ol>
           </section>
         )}
-
-        {/* Headline: the week in one sentence */}
-        <section>
-          <p className="display max-w-[44rem] text-balance text-[26px] leading-[1.4] sm:text-[34px]">
-            <span className="num">{totalTickets.toLocaleString()}</span> ticket ใน report นี้
-            ปิดแล้ว <span className="num">{closedN.toLocaleString()}</span> ยังเปิดอยู่ <span className="num">{openN.toLocaleString()}</span>
-          </p>
-          <p className="mt-2 max-w-[46rem] text-[15px] leading-relaxed text-muted">
-            {oldest
-              ? <>ใบที่ค้างนานที่สุดเปิดมาแล้ว <span className="num text-ink">{oldest.days}</span> วัน (<button onClick={() => openTicket(oldest.ticket.key)} className="link key">{oldest.ticket.key}</button>)</>
-              : 'ไม่มี ticket ที่เปิดค้าง'}
-            {l3N > 0 && <>, มี <span className="num text-danger">{l3N}</span> ใบอยู่ที่ L3</>}
-            {ag.top3Cat[0] && <>, ประเภทที่เจอบ่อยที่สุดคือ <span className="text-ink">{ag.top3Cat[0].category}</span> ({ag.top3Cat[0].count} ใบ)</>}
-          </p>
-
-          <div className="mt-6"><TicketLine tickets={data.tickets} onPick={v => pickAndShow({ status: v })} /></div>
-
-          {/* KPI ledger */}
-          <dl className="mt-[3px] grid grid-cols-2 overflow-hidden rounded-lg bg-surface sm:grid-cols-3 lg:grid-cols-6">
-            {ledger.map((c, i) => {
-              const inner = (
-                <>
-                  <dt className="text-[12px] text-muted">{c.label}</dt>
-                  <dd className={`mt-0.5 text-[30px] ${c.tone ? toneText[c.tone] : 'text-ink'}`}><Roll value={c.value} /></dd>
-                  {c.hint && <dd className={`mt-1.5 text-[12px] ${c.onClick ? 'text-accent' : 'text-faint'}`}>{c.hint}</dd>}
-                </>
-              )
-              const cls = `border-line px-4 py-3.5 text-left ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t' : ''} sm:border-t-0 sm:border-l ${i % 3 === 0 ? 'sm:border-l-0' : ''} ${i >= 3 ? 'sm:border-t' : ''} lg:border-t-0 lg:border-l ${i === 0 ? 'lg:border-l-0' : ''}`
-              return c.onClick
-                ? <button key={c.label} onClick={c.onClick} className={`${cls} transition-colors hover:bg-sunken`}>{inner}</button>
-                : <div key={c.label} className={cls}>{inner}</div>
-            })}
-          </dl>
-        </section>
 
         <Tabs
           idPrefix="dash"
@@ -618,16 +570,24 @@ export default function DashboardPage() {
         />
 
         {tab === 'overview' && (
-          <div id="dash-panel-overview" role="tabpanel" aria-labelledby="dash-tab-overview" className="space-y-10">
+          <div id="dash-panel-overview" role="tabpanel" aria-labelledby="dash-tab-overview" className="space-y-9">
+        <div>
+          <TicketLine tickets={data.tickets} onPick={v => pickAndShow({ status: v })} />
+          <p className="mt-3 text-[15px] text-muted num" data-testid="round-line">
+            ทั้งหมด <b className="font-semibold text-ink">{totalTickets.toLocaleString()}</b> ใบ ปิดแล้ว <b className="font-semibold text-ink">{pct(closedN, totalTickets)}%</b>
+            {over14 > 0 && <>, ค้างเกิน 14 วัน <b className="font-semibold text-attention">{over14}</b> ใบ</>}
+            {oldest && <>, นานที่สุด <b className="font-semibold text-ink">{oldest.days}</b> วันคือ <button onClick={() => openTicket(oldest.ticket.key)} className="key-link">{oldest.ticket.key}</button></>}
+          </p>
+        </div>
+
         {/* Needs attention */}
         {(incompleteCount > 0 || l3N > 0) && (
           <section aria-labelledby="attention-title">
             <h2 id="attention-title" className="section-title mb-3">ต้องติดตาม</h2>
             <div className="panel divide-y divide-line">
               {incompleteCount > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div className="flex items-start gap-3">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-attention" aria-hidden />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[var(--sign-amber)] px-4 py-3">
+                  <div>
                     <div>
                       <p className="text-[14px] font-medium">{incompleteCount} ticket ยังกรอกข้อมูลไม่ครบ</p>
                       <p className="text-[13px] text-muted">ขาด BU, Type of Issue, Root Cause หรือ Resolution อย่างใดอย่างหนึ่ง</p>
@@ -647,9 +607,8 @@ export default function DashboardPage() {
                 <button
                   key={t.key}
                   onClick={() => openTicket(t.key)}
-                  className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-sunken"
+                  className="flex w-full items-start gap-3 border-l-4 border-l-[var(--sign-red)] px-4 py-3 text-left transition-colors hover:bg-sunken"
                 >
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden />
                   <span className="min-w-0">
                     <span className="text-[14px] font-medium"><span className="key text-accent">{t.key}</span> อยู่ที่ {t.status}</span>
                     <span className="block truncate text-[13px] text-muted">{t.summary ?? t.bu}</span>
@@ -662,21 +621,15 @@ export default function DashboardPage() {
 
         {/* Breakdowns — click a row to filter the ticket table */}
         <section aria-labelledby="breakdown-title">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="breakdown-title" className="section-title">แยกตามหมวด</h2>
-            <p className="section-note">ชี้ที่กราฟเพื่อดูตัวเลข คลิกเพื่อกรองตาราง ticket</p>
-          </div>
+          <h2 id="breakdown-title" className="section-title mb-3">แยกตามหมวด</h2>
           {/* few values: share of the whole. many values: ranking. */}
-          <div className="panel panel-pad grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-10 gap-y-9">
-            <DonutCard title="Type of Issue" rows={categoryOptions.map(o => [o.value, o.count])} total={totalTickets}
-              active={categoryFilter} onPick={v => pickAndShow({ category: toggleIn(categoryFilter, v) })} />
-            <DonutCard title="ระบบ" rows={systemOptions.map(o => [o.value, o.count])} total={totalTickets}
-              active={systemFilter} onPick={v => pickAndShow({ system: toggleIn(systemFilter, v) })} />
-            <DonutCard title="Status" rows={statusOptions.map(o => [o.value, o.count])} total={totalTickets} colorOf={stageColor}
-              active={statusFilter} onPick={v => pickAndShow({ status: toggleIn(statusFilter, v) })} />
-            <DonutCard title="Priority" rows={Object.entries(ag.priorityCount).sort((a, b) => b[1] - a[1])} total={totalTickets} emptyText="ไม่มีข้อมูล priority" />
+          <div className="panel grid grid-cols-[minmax(0,1fr)] divide-y divide-line lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0">
+            <div className="p-4 sm:p-5"><DonutCard title="Type of Issue" rows={categoryOptions.map(o => [o.value, o.count])} total={totalTickets}
+              active={categoryFilter} onPick={v => pickAndShow({ category: toggleIn(categoryFilter, v) })} /></div>
+            <div className="p-4 sm:p-5"><DonutCard title="ระบบ" rows={systemOptions.map(o => [o.value, o.count])} total={totalTickets}
+              active={systemFilter} onPick={v => pickAndShow({ system: toggleIn(systemFilter, v) })} /></div>
           </div>
-          <div className="panel panel-pad mt-[3px] grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="panel panel-pad mt-3 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <RankBars title="Business Unit" rows={buOptions.map(o => [o.value, o.count])} total={totalTickets}
               active={buFilter} onPick={v => pickAndShow({ bu: toggleIn(buFilter, v) })} />
             <RankBars title="ผู้รับผิดชอบ" rows={ag.topAssignees.map(a => [a.name, a.count])} total={totalTickets} emptyText="ไม่มีข้อมูล assignee" />
@@ -684,8 +637,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Frequency by category */}
-        <section aria-labelledby="freq-title">
-          <h2 id="freq-title" className="section-title mb-3">ความถี่ตามหมวดปัญหา</h2>
+        <Fold title="เลข ticket ของแต่ละหมวด">
           <div className="panel overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
@@ -719,14 +671,14 @@ export default function DashboardPage() {
               </tfoot>
             </table>
           </div>
-        </section>
+        </Fold>
 
         <div id="root-cause-ai" className="scroll-mt-20"><RootCauseInsights reportId={id} /></div>
 
           </div>
         )}
         {tab === 'tickets' && (
-          <div id="dash-panel-tickets" role="tabpanel" aria-labelledby="dash-tab-tickets" className="space-y-10">
+          <div id="dash-panel-tickets" role="tabpanel" aria-labelledby="dash-tab-tickets" className="space-y-6">
         {/* Pinned tickets */}
         {highlighted.size > 0 && (
           <section aria-labelledby="pinned-title">
@@ -767,10 +719,7 @@ export default function DashboardPage() {
         {/* Ticket table */}
         <section id="issue-table" aria-labelledby="issues-title" className="scroll-mt-20">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="issues-title" className="section-title">ticket ทั้งหมด</h2>
-              <p className="section-note num">แสดง {filteredTickets.length} จาก {totalTickets}</p>
-            </div>
+            <h2 id="issues-title" className="section-title num">{filteredTickets.length === totalTickets ? `ticket ${totalTickets} ใบ` : `ticket ${filteredTickets.length} จาก ${totalTickets} ใบ`}</h2>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="search"
@@ -854,7 +803,15 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {hasActiveFilterOrSearch && <div className="border-b border-line p-4"><FilteredInsights tickets={filteredTickets} /></div>}
+            {hasActiveFilterOrSearch && (
+              <details className="group border-b border-line">
+                <summary className="flex min-h-[38px] cursor-pointer list-none items-center gap-2 px-4 text-[13.5px] font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+                  <svg className="h-2.5 w-2.5 transition-transform group-open:rotate-90" viewBox="0 0 12 12" fill="currentColor" aria-hidden><path d="M3 1l7 5-7 5z" /></svg>
+                  สรุปของที่กรองไว้
+                </summary>
+                <div className="px-4 pb-4"><FilteredInsights tickets={filteredTickets} /></div>
+              </details>
+            )}
 
             {/* phones: one card per ticket */}
             <ul className="divide-y divide-line sm:hidden" data-testid="ticket-cards">
@@ -866,7 +823,7 @@ export default function DashboardPage() {
                       <span className={`chip ${statusBadge(t.status)}`}>{t.status}</span>
                     </span>
                     <span className="text-[14px] text-ink">{t.summary || '—'}</span>
-                    <span className="text-[12px] text-muted">{[t.businessUnit, t.typeOfIssue].filter(Boolean).join(' · ') || 'ยังไม่ระบุ BU / Type'}</span>
+                    <span className="text-[12px] text-muted">{[t.businessUnit, t.typeOfIssue].filter(Boolean).join(', ') || 'ยังไม่ระบุ BU / Type'}</span>
                     {missingFields(t).length > 0 && <span className="text-[12px] text-attention">ยังไม่กรอก {missingFields(t).join(', ')}</span>}
                   </button>
                 </li>
@@ -875,7 +832,7 @@ export default function DashboardPage() {
             </ul>
 
             {/* wider screens: the table scrolls inside the panel so its header stays in view */}
-            <div className="hidden max-h-[calc(100vh-180px)] overflow-auto sm:block">
+            <div className="hidden max-h-[calc(100vh-150px)] overflow-auto sm:block">
               <table className={`text-[13px] ${density === 'compact' ? 'density-compact' : ''}`} style={{ tableLayout: 'fixed', width: Object.values(colWidths).reduce((a, b) => a + b, 0) + 60 }}>
                 <colgroup>
                   <col style={{ width: colWidths.key }} />
@@ -925,7 +882,7 @@ export default function DashboardPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={e => e.stopPropagation()}
-                            className="key text-accent hover:underline"
+                            className="key-link"
                             title="เปิดใน Jira"
                           >
                             {t.key}

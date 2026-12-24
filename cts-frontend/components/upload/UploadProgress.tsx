@@ -11,7 +11,7 @@ interface Props {
 
 export default function UploadProgress({ fileName, progress, state }: Props) {
   return (
-    <div className="rounded-lg border border-line bg-surface px-6 py-8 space-y-5">
+    <div className="panel px-6 py-8 space-y-5">
       {/* File row */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-accent-soft">

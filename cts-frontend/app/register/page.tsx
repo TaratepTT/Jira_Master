@@ -24,7 +24,7 @@ export default function RegisterPage() {
 
     // Same rules as the server, so the user gets instant feedback.
     if (password.length < 8) return setError('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
-    if (new TextEncoder().encode(password).length > 72) return setError('รหัสผ่านยาวเกินไป (ไม่เกิน 72 ไบต์ — ภาษาไทยได้ประมาณ 24 ตัวอักษร)')
+    if (new TextEncoder().encode(password).length > 72) return setError('รหัสผ่านยาวเกินไป (ไม่เกิน 72 ไบต์ ภาษาไทยได้ประมาณ 24 ตัวอักษร)')
     if (password !== confirm) return setError('รหัสผ่านทั้งสองช่องไม่ตรงกัน')
 
     setLoading(true)
@@ -38,7 +38,7 @@ export default function RegisterPage() {
     <AuthFrame title="ขอสร้างบัญชี" note="ผู้ดูแลระบบจะอนุมัติก่อนใช้งานได้">
 
         {done ? (
-          <div className="panel space-y-4 p-6">
+          <div className="space-y-4">
             <p className="text-[14px] text-ink">{done}</p>
             <Link href="/login" className="btn-primary">
               กลับไปหน้าเข้าสู่ระบบ
@@ -46,32 +46,32 @@ export default function RegisterPage() {
           </div>
         ) : (
           <>
-            <form onSubmit={handleSubmit} className="panel space-y-4 p-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-ink">ชื่อ-นามสกุล</label>
-                <input type="text" value={name} onChange={e => setName(e.target.value)} required autoFocus maxLength={80} className={inputCls} placeholder="ชื่อที่ใช้แสดงในระบบ" />
+                <label htmlFor="reg-name" className="text-[13px] font-medium text-ink">ชื่อ-นามสกุล</label>
+                <input id="reg-name" type="text" value={name} onChange={e => setName(e.target.value)} required autoFocus maxLength={80} className={inputCls} placeholder="ชื่อที่ใช้แสดงในระบบ" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-ink">อีเมล</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} required className={inputCls} placeholder="you@allnow.co.th" />
+                <label htmlFor="reg-email" className="text-[13px] font-medium text-ink">อีเมล</label>
+                <input id="reg-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required className={inputCls} placeholder="you@allnow.co.th" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-ink">รหัสผ่าน</label>
-                <input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className={inputCls} placeholder="อย่างน้อย 8 ตัวอักษร" />
+                <label htmlFor="reg-pw" className="text-[13px] font-medium text-ink">รหัสผ่าน</label>
+                <input id="reg-pw" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className={inputCls} placeholder="อย่างน้อย 8 ตัวอักษร" />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-ink">ยืนยันรหัสผ่าน</label>
-                <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" className={inputCls} placeholder="กรอกรหัสผ่านอีกครั้ง" />
+                <label htmlFor="reg-pw2" className="text-[13px] font-medium text-ink">ยืนยันรหัสผ่าน</label>
+                <input id="reg-pw2" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" className={inputCls} placeholder="กรอกรหัสผ่านอีกครั้ง" />
               </div>
 
               {error && (
-                <div className="rounded-lg bg-sunken border border-line px-3 py-2">
+                <div role="alert" className="rounded bg-danger-soft border border-line px-3 py-2">
                   <p className="text-xs text-danger">{error}</p>
                 </div>
               )}
 
               <button type="submit" disabled={loading} aria-busy={loading} className="btn-primary w-full py-2.5 text-[14px]">
-                {loading ? 'กำลังสมัคร...' : 'สมัครสมาชิก'}
+                {loading ? 'กำลังส่งคำขอ...' : 'ส่งคำขอ'}
               </button>
             </form>
 

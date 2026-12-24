@@ -51,7 +51,7 @@ export default function RemovedTickets({ reportId, version, onRestored }: { repo
                 <span className="key w-24 shrink-0 text-accent">{t.key}</span>
                 <span className="min-w-0 flex-1 basis-48 break-words text-ink">{t.summary || '—'}</span>
                 <span className={`chip ${statusBadge(t.status)}`}>{t.status}</span>
-                <span className="text-[12px] text-muted">ลบโดย {t.removedBy} · {fmt(t.removedAt)}</span>
+                <span className="text-[12px] text-muted">ลบโดย {t.removedBy}, {fmt(t.removedAt)}</span>
                 <button className="btn-quiet" onClick={() => restore([t.key])} disabled={busy !== null} aria-busy={busy === t.key} aria-label={`กู้คืน ${t.key}`}>{busy === t.key ? 'กำลังกู้...' : 'กู้คืน'}</button>
               </li>
             ))}

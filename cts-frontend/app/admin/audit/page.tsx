@@ -57,7 +57,7 @@ function Details({ d }: { d: NonNullable<AuditLogEntry['details']> }) {
       {d.text && <p className="text-muted whitespace-pre-wrap break-words"><span className="font-medium">ข้อความ:</span> {d.text}</p>}
       {d.warnings && d.warnings.length > 0 && d.warnings.map((w, i) => <p key={i} className="text-attention break-words">⚠ {w}</p>)}
       {d.error && <p className="text-danger break-words">⚠ {d.error}</p>}
-      {d.ip && <p className="text-muted break-words"><span className="font-medium">IP:</span> <span className="num">{d.ip}</span>{d.userAgent ? <span className="text-faint"> · {d.userAgent}</span> : null}</p>}
+      {d.ip && <p className="text-muted break-words"><span className="font-medium">IP:</span> <span className="num">{d.ip}</span>{d.userAgent ? <span className="text-faint">, {d.userAgent}</span> : null}</p>}
     </div>
   )
 }
@@ -105,9 +105,10 @@ export default function AdminAuditPage() {
           <>
             <div className="flex items-center gap-2 flex-wrap">
               <select
+                aria-label="ประเภทการใช้งาน"
                 value={action}
                 onChange={e => { setAction(e.target.value); setPage(1) }}
-                className="rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs text-ink outline-none"
+                className="field w-auto pr-7"
               >
                 <option value="">ทุกประเภท</option>
                 {ACTIONS.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
@@ -137,7 +138,7 @@ export default function AdminAuditPage() {
                 <p className="text-muted">ยังไม่มีรายการ</p>
               </div>
             ) : (
-              <div className="rounded-lg border border-line bg-surface divide-y divide-line">
+              <div className="panel divide-y divide-line">
                 {data?.items.map(it => {
                   const a = ACTION_BY_VALUE[it.action]
                   const hasDetails = !!it.details && (!!it.details.changes || !!it.details.text || !!it.details.warnings?.length || !!it.details.error || !!it.details.ip)
@@ -148,8 +149,8 @@ export default function AdminAuditPage() {
                         <div className="w-32 shrink-0 text-xs text-faint tabular-nums">{fmt(it.createdAt)}</div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${a?.cls ?? 'bg-sunken text-muted'}`}>{a?.label ?? it.action}</span>
-                            {!it.success && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger">ไม่สำเร็จ/มีคำเตือน</span>}
+                            <span className={`rounded-sm px-2 py-0.5 text-[12px] font-medium whitespace-nowrap ${a?.cls ?? 'bg-sunken text-muted'}`}>{a?.label ?? it.action}</span>
+                            {!it.success && <span className="rounded-sm bg-danger-soft px-2 py-0.5 text-[12px] font-medium text-danger">ไม่สำเร็จ/มีคำเตือน</span>}
                             <span className="text-sm text-ink break-words">{it.summary}</span>
                           </div>
                           <p className="mt-0.5 text-xs text-faint">
@@ -158,7 +159,7 @@ export default function AdminAuditPage() {
                             {it.userEmail && <>, {it.userEmail}</>}
                           </p>
                           {hasDetails && (
-                            <button onClick={() => setOpenId(open ? null : it.id)} className="mt-1 text-[11px] font-medium text-accent hover:underline">
+                            <button onClick={() => setOpenId(open ? null : it.id)} className="mt-1 text-[12px] font-medium text-accent hover:underline">
                               {open ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด'}
                             </button>
                           )}

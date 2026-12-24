@@ -70,10 +70,10 @@ export default function JiraConnectionCard({ notice }: { notice?: string }) {
         <div className="space-y-2">
           {st.needsReconnect && (
             <p className="rounded-lg bg-attention-soft border border-line px-3 py-2 text-xs text-attention">
-              การเชื่อมต่อเดิม ({st.account?.displayName}) หมดอายุหรือถูกยกเลิก — ตอนนี้ใช้บัญชีกลางอยู่ กดเชื่อมต่อใหม่
+              การเชื่อมต่อเดิม ({st.account?.displayName}) หมดอายุหรือถูกยกเลิก ตอนนี้ใช้บัญชีกลางอยู่ กดเชื่อมต่อใหม่
             </p>
           )}
-          <button onClick={connect} disabled={busy} aria-busy={busy} className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-50">
+          <button onClick={connect} disabled={busy} aria-busy={busy} className="btn-primary">
             {busy ? 'กำลังไปที่ Atlassian...' : st.needsReconnect ? 'เชื่อมต่อใหม่' : 'เชื่อมบัญชี Jira'}
           </button>
         </div>
@@ -83,7 +83,7 @@ export default function JiraConnectionCard({ notice }: { notice?: string }) {
         <p className={`text-xs ${msg.ok ? 'text-ok' : 'text-danger'}`}>{msg.text}</p>
       )}
       {st?.connected && (
-        <p className="text-[11px] text-faint">
+        <p className="text-[12px] text-faint">
           การยกเลิกที่นี่จะลบ token ออกจากระบบ ถ้าต้องการถอนสิทธิ์ที่ฝั่ง Atlassian ด้วย ไปที่ id.atlassian.com → Connected apps
         </p>
       )}

@@ -25,7 +25,7 @@ export default function ExpandableKeys({ keys }: Props) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={e => e.stopPropagation()}
-      className="text-accent hover:underline"
+      className="key-link"
     >
       {k}
     </a>
@@ -46,7 +46,7 @@ export default function ExpandableKeys({ keys }: Props) {
         {(hasMore || keys.length > 0) && (
           <button
             onClick={() => setExpanded(true)}
-            className="flex-shrink-0 text-[11px] font-medium text-muted underline hover:text-ink whitespace-nowrap"
+            className="flex-shrink-0 min-h-[24px] text-[12.5px] font-medium text-muted underline hover:text-ink whitespace-nowrap"
           >
             ดูทั้งหมด ({keys.length})
           </button>
@@ -59,14 +59,14 @@ export default function ExpandableKeys({ keys }: Props) {
     <div className="max-w-md">
       <div className="flex flex-wrap gap-1">
         {keys.map(k => (
-          <span key={k} className="text-xs bg-accent-soft rounded px-1.5 py-0.5">
+          <span key={k} className="px-1">
             <KeyLink k={k} />
           </span>
         ))}
       </div>
       <button
         onClick={() => setExpanded(false)}
-        className="mt-1.5 text-[11px] font-medium text-muted underline hover:text-ink"
+        className="mt-1.5 min-h-[24px] text-[12.5px] font-medium text-muted underline hover:text-ink"
       >
         ย่อกลับ
       </button>

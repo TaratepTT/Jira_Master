@@ -79,7 +79,7 @@ export default function TicketChecks({ canEdit, onChanged }: { canEdit: boolean;
           <p className="section-note mt-0.5">
             {!watch ? <><Spinner /> กำลังโหลด</> : !watch.enabled ? 'ตัวดึง ticket ปิดอยู่ (ต้องมี JIRA_API_TOKEN บน server และไม่ได้ตั้ง PLAYBOOK_WATCH=off)'
               : <>ระบบดึง ticket ใหม่จาก Jira เองทุก {Math.max(1, Math.round(watch.intervalMs / 60000))} นาที แล้วเปิดหน้า Confluence ที่ค้นเจอมาเทียบกับเนื้อหา ticket
-                {watch.lastRunAt && <> · ตรวจล่าสุด {fmtTime(watch.lastRunAt)}</>}</>}
+                {watch.lastRunAt && <>, ตรวจล่าสุด {fmtTime(watch.lastRunAt)}</>}</>}
           </p>
           {watch?.lastError && <p className="mt-1 text-[13px] text-danger">{watch.lastError}</p>}
         </div>
@@ -162,10 +162,10 @@ export default function TicketChecks({ canEdit, onChanged }: { canEdit: boolean;
                                   <span className="w-10 shrink-0 text-right num text-muted">{Math.round(cand.score * 100)}%</span>
                                   <span className="min-w-0 flex-1">
                                     <span className="block text-ink">
-                                      <span className="text-muted">{cand.kind === 'confluence' ? 'Confluence' : 'คู่มือ'} · </span>
+                                      <span className="text-muted">{cand.kind === 'confluence' ? 'Confluence' : 'คู่มือ'}, </span>
                                       {cand.url ? <a href={cand.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">{cand.title}</a> : cand.title}
                                     </span>
-                                    {cand.reasons.length > 0 && <span className="block text-[12px] text-muted">{cand.reasons.join(' · ')}</span>}
+                                    {cand.reasons.length > 0 && <span className="block text-[12px] text-muted">{cand.reasons.join(', ')}</span>}
                                   </span>
                                   {isSent(c, cand) ? <span className="shrink-0 text-[12px] text-ok">ส่งแล้ว</span>
                                     : canEdit && (
@@ -176,7 +176,7 @@ export default function TicketChecks({ canEdit, onChanged }: { canEdit: boolean;
                                 </li>
                               ))}
                             </ul>
-                            {c.detail && <p className="mt-2 text-[12px] text-faint">{c.detail} · ตรวจเมื่อ {fmtTime(c.checkedAt)}</p>}
+                            {c.detail && <p className="mt-2 text-[12px] text-faint">{c.detail}, ตรวจเมื่อ {fmtTime(c.checkedAt)}</p>}
                           </td>
                         </tr>
                       )}

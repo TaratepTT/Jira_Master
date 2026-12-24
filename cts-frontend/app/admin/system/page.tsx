@@ -50,7 +50,7 @@ function CheckRow({ label, c, extra }: { label: string; c: SysCheck; extra?: str
           <span className="font-medium text-ink">{label}</span>
           <span className={`text-[12px] ${c.ok === false ? 'text-danger' : 'text-muted'}`}>{state}</span>
         </p>
-        <p className="break-words text-[13px] text-muted">{c.message}{extra ? ` · ${extra}` : ''}</p>
+        <p className="break-words text-[13px] text-muted">{c.message}{extra ? `, ${extra}` : ''}</p>
       </div>
       {typeof c.ms === 'number' && <span className="shrink-0 text-[12px] text-faint num">{c.ms} ms</span>}
     </li>
@@ -136,7 +136,7 @@ function StatusPanel() {
           <CheckRow label="การแจ้งเตือน" c={c.alerts} />
           <CheckRow label="AI ช่วยตรวจ" c={c.ai} />
         </ul>
-        <p className="mt-2 text-[12px] text-faint num">เวอร์ชัน {s.version} · ทำงานมา {uptime(s.uptimeSec)} · ใช้หน่วยความจำ {s.memoryMb} MB</p>
+        <p className="mt-2 text-[12px] text-faint num">เวอร์ชัน {s.version}, ทำงานมา {uptime(s.uptimeSec)}, ใช้หน่วยความจำ {s.memoryMb} MB</p>
       </section>
 
       <section aria-labelledby="sys-tokens" className="panel panel-pad">
@@ -149,10 +149,10 @@ function StatusPanel() {
         <button className="btn-primary mt-4" onClick={saveTok} disabled={savingTok} aria-busy={savingTok}>{savingTok ? 'กำลังบันทึก...' : 'บันทึก'}</button>
       </section>
 
-      <section aria-labelledby="sys-alerts" className="panel panel-pad">
+      <section aria-labelledby="sys-notify" className="panel panel-pad">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="sys-alerts" className="section-title">การแจ้งเตือน</h2>
+            <h2 id="sys-notify" className="section-title">การแจ้งเตือน</h2>
             <p className="section-note mt-0.5">ส่งเข้า Teams หรือ Slack เมื่อดึง ticket ไม่ได้ 3 รอบติด, Jira ปฏิเสธ token, สำรองข้อมูลไม่สำเร็จ หรือ token ใกล้หมดอายุ และแจ้งอีกครั้งเมื่อกลับมาปกติ</p>
           </div>
           <button className="btn" onClick={test} disabled={testing || c.alerts.ok === null} aria-busy={testing} title={c.alerts.ok === null ? 'ตั้ง ALERT_WEBHOOK_URL บน Render ก่อน' : undefined}>{testing ? 'กำลังส่ง...' : 'ส่งข้อความทดสอบ'}</button>
@@ -166,7 +166,7 @@ function StatusPanel() {
                 <Dot ok={a.ok} />
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-ink">{a.text}</p>
-                  <p className="text-[12px] text-muted">{fmt(a.at)} · {SOURCE_LABEL[a.source] ?? a.source}{a.delivered ? '' : ' · ส่งไม่ถึง (ยังไม่ได้ตั้ง webhook หรือ webhook ผิด)'}</p>
+                  <p className="text-[12px] text-muted">{fmt(a.at)}, {SOURCE_LABEL[a.source] ?? a.source}{a.delivered ? '' : ', ส่งไม่ถึง (ยังไม่ได้ตั้ง webhook หรือ webhook ผิด)'}</p>
                 </div>
               </li>
             ))}
@@ -187,7 +187,7 @@ function BackupReports({ b, onRestored }: { b: BackupInfo; onRestored: () => voi
   useEffect(() => { void load() }, [load])
 
   const restore = async (r: BackupReport) => {
-    if (!(await confirm({ title: 'กู้คืน report นี้?', message: `ข้อมูลจะกลับมาตามที่เป็นเมื่อ ${fmt(b.createdAt)} รวมการแก้ไขและบทสรุป AI ที่มีตอนนั้น`, detail: <><span className="font-medium">{r.name}</span><span className="text-muted"> · {r.tickets} ticket</span></>, confirmLabel: 'กู้คืน' }))) return
+    if (!(await confirm({ title: 'กู้คืน report นี้?', message: `ข้อมูลจะกลับมาตามที่เป็นเมื่อ ${fmt(b.createdAt)} รวมการแก้ไขและบทสรุป AI ที่มีตอนนั้น`, detail: <><span className="font-medium">{r.name}</span><span className="text-muted">, {r.tickets} ticket</span></>, confirmLabel: 'กู้คืน' }))) return
     setBusy(r.id)
     try { await restoreReportFromBackup(b.id, r.id); toast.show({ text: `กู้คืน "${r.name}" แล้ว`, tone: 'ok', action: { label: 'เปิด', onClick: () => { window.location.href = `/dashboard/${r.id}` } } }); await load(); onRestored() }
     catch (e) { await notify({ title: 'กู้คืนไม่สำเร็จ', message: errMsg(e, 'ลองใหม่อีกครั้ง'), tone: 'danger' }) }
@@ -270,7 +270,7 @@ function BackupsPanel() {
                     <span className="font-medium text-ink num">{fmt(b.createdAt)}</span>
                     <span className="chip border-transparent bg-sunken text-muted">{b.kind === 'auto' ? 'อัตโนมัติ' : `สร้างโดย ${b.createdBy}`}</span>
                   </p>
-                  <p className="text-[13px] text-muted num">{b.counts.reports} report · {b.counts.tickets.toLocaleString()} ticket · {b.counts.playbooks} คู่มือ · {b.counts.users} ผู้ใช้ · {size(b.size)}</p>
+                  <p className="text-[13px] text-muted num">{b.counts.reports} report, {b.counts.tickets.toLocaleString()} ticket, {b.counts.playbooks} คู่มือ, {b.counts.users} ผู้ใช้, {size(b.size)}</p>
                 </div>
                 <button className="btn-quiet" onClick={() => setOpen(o => o === b.id ? null : b.id)} aria-expanded={open === b.id}>{open === b.id ? 'ซ่อน' : 'กู้คืนจากชุดนี้'}</button>
                 <button className="btn-quiet" onClick={() => download(b)} disabled={downloading === b.id} aria-busy={downloading === b.id}>{downloading === b.id ? 'กำลังโหลด...' : 'ดาวน์โหลด'}</button>
@@ -301,7 +301,7 @@ function TrashPanel() {
     finally { setBusy(null) }
   }
   const purge = async (t: TrashItem) => {
-    if (!(await confirm({ title: 'ลบถาวร?', message: 'ลบออกจากถังขยะแล้วกู้จากที่นี่ไม่ได้อีก (ถ้ามีข้อมูลสำรองที่ทำไว้ก่อนลบ ยังกู้จากแท็บสำรองข้อมูลได้)', detail: <><span className="font-medium">{t.name}</span><span className="text-muted"> · {t.totalTickets} ticket</span></>, confirmLabel: 'ลบถาวร', tone: 'danger' }))) return
+    if (!(await confirm({ title: 'ลบถาวร?', message: 'ลบออกจากถังขยะแล้วกู้จากที่นี่ไม่ได้อีก (ถ้ามีข้อมูลสำรองที่ทำไว้ก่อนลบ ยังกู้จากแท็บสำรองข้อมูลได้)', detail: <><span className="font-medium">{t.name}</span><span className="text-muted">, {t.totalTickets} ticket</span></>, confirmLabel: 'ลบถาวร', tone: 'danger' }))) return
     setBusy(t.id)
     try { await purgeFromTrash(t.id); toast.show({ text: `ลบ "${t.name}" ถาวรแล้ว` }); await load() }
     catch (e) { await notify({ title: 'ลบไม่สำเร็จ', message: errMsg(e, 'ลองใหม่อีกครั้ง'), tone: 'danger' }) }
@@ -323,7 +323,7 @@ function TrashPanel() {
               <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                 <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <p className="truncate text-[14px] font-medium text-ink">{t.name}</p>
-                  <p className="text-[13px] text-muted num">{t.totalTickets.toLocaleString()} ticket · ลบโดย {t.deletedBy} เมื่อ {fmt(t.deletedAt)} · <span className={left <= 3 ? 'text-attention' : ''}>ลบถาวรใน {left} วัน ({fmtDate(t.purgeAt)})</span></p>
+                  <p className="text-[13px] text-muted num">{t.totalTickets.toLocaleString()} ticket, ลบโดย {t.deletedBy} เมื่อ {fmt(t.deletedAt)}, <span className={left <= 3 ? 'text-attention' : ''}>ลบถาวรใน {left} วัน ({fmtDate(t.purgeAt)})</span></p>
                 </div>
                 <button className="btn" onClick={() => restore(t)} disabled={busy !== null} aria-busy={busy === t.id}>{busy === t.id ? 'กำลังทำ...' : 'กู้คืน'}</button>
                 <button className="btn-quiet hover:bg-danger-soft hover:text-danger" onClick={() => purge(t)} disabled={busy !== null} aria-label={`ลบถาวร ${t.name}`}>ลบถาวร</button>
@@ -346,7 +346,7 @@ function SystemInner() {
 
   return (
     <AppShell>
-      <PageHeader title="สถานะระบบ" description="ระบบยังทำงานอยู่ไหม ข้อมูลสำรองล่าสุดเมื่อไร และกู้ report ที่ลบผิด" />
+      <PageHeader title="สถานะระบบ" description="ข้อมูลสำรอง ถังขยะ และการแจ้งเตือน" />
       {!isChecking && !isAdmin ? (
         <div className="rounded-lg border border-dashed border-line-strong py-16 text-center"><p className="text-muted">หน้านี้สำหรับ Admin เท่านั้น</p></div>
       ) : isAdmin ? (

@@ -11,9 +11,9 @@ const inputCls =
   'field py-2 text-[14px]   transition-colors'
 
 const ROLE_LABEL: Record<string, string> = {
-  admin: 'Admin — จัดการได้ทุกอย่าง',
-  editor: 'Editor — sync / แก้ไข ticket / comment ได้',
-  viewer: 'Viewer — ดูข้อมูลอย่างเดียว',
+  admin: 'Admin จัดการได้ทุกอย่าง',
+  editor: 'Editor ดึงข้อมูล แก้ ticket และ comment ได้',
+  viewer: 'Viewer ดูอย่างเดียว',
 }
 
 export default function AccountPage() {
@@ -58,10 +58,10 @@ export default function AccountPage() {
 
   return (
     <AppShell width="narrow">
-      <PageHeader title="บัญชีของฉัน" description="ข้อมูลบัญชี การเชื่อมบัญชี Jira และรหัสผ่าน" />
+      <PageHeader title="บัญชีของฉัน" />
       <div className="space-y-6">
         <section className="panel panel-pad space-y-3">
-          <h2 className="text-sm font-semibold text-ink">ข้อมูลบัญชี</h2>
+          <h2 className="section-title">ข้อมูลบัญชี</h2>
           <dl className="grid grid-cols-[100px_1fr] gap-y-2 text-sm">
             <dt className="text-faint">ชื่อ</dt><dd className="text-ink">{user?.name ?? '—'}</dd>
             <dt className="text-faint">อีเมล</dt><dd className="text-ink break-all">{user?.email ?? '—'}</dd>
@@ -72,24 +72,24 @@ export default function AccountPage() {
         {noticeRead && <JiraConnectionCard notice={jiraNotice} />}
 
         <form onSubmit={handleSubmit} className="panel panel-pad space-y-4">
-          <h2 className="text-sm font-semibold text-ink">เปลี่ยนรหัสผ่าน</h2>
+          <h2 className="section-title">เปลี่ยนรหัสผ่าน</h2>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted">รหัสผ่านปัจจุบัน</label>
-            <input type="password" value={current} onChange={e => setCurrent(e.target.value)} required autoComplete="current-password" className={inputCls} />
+            <label htmlFor="acc-now" className="text-[13px] font-medium text-ink">รหัสผ่านปัจจุบัน</label>
+            <input id="acc-now" type="password" value={current} onChange={e => setCurrent(e.target.value)} required autoComplete="current-password" className={inputCls} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted">รหัสผ่านใหม่</label>
-            <input type="password" value={next} onChange={e => setNext(e.target.value)} required minLength={8} autoComplete="new-password" className={inputCls} placeholder="อย่างน้อย 8 ตัวอักษร" />
+            <label htmlFor="acc-new" className="text-[13px] font-medium text-ink">รหัสผ่านใหม่</label>
+            <input id="acc-new" type="password" value={next} onChange={e => setNext(e.target.value)} required minLength={8} autoComplete="new-password" className={inputCls} placeholder="อย่างน้อย 8 ตัวอักษร" />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted">ยืนยันรหัสผ่านใหม่</label>
-            <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" className={inputCls} />
+            <label htmlFor="acc-new2" className="text-[13px] font-medium text-ink">ยืนยันรหัสผ่านใหม่</label>
+            <input id="acc-new2" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" className={inputCls} />
           </div>
 
           {error && <div className="rounded-lg bg-sunken border border-line px-3 py-2"><p className="text-xs text-danger">{error}</p></div>}
           {success && <div className="rounded-lg bg-sunken border border-line px-3 py-2"><p className="text-xs text-ok">{success}</p></div>}
 
-          <button type="submit" disabled={saving} aria-busy={saving} className="rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-on-accent hover:bg-accent-strong disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={saving} aria-busy={saving} className="btn-primary">
             {saving ? 'กำลังบันทึก...' : 'เปลี่ยนรหัสผ่าน'}
           </button>
         </form>

@@ -55,8 +55,8 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
           {statusEntries.map(([s, c]) => (
             <div key={s} className="mb-2.5 last:mb-0">
               <div className="flex justify-between items-center text-xs text-muted mb-1">
-                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${statusBadge(s)}`}>{s}</span>
-                <span className="font-medium">{c} · {pct(c, total)}%</span>
+                <span className={`inline-block px-2 py-0.5 rounded-sm text-[12px] font-medium ${statusBadge(s)}`}>{s}</span>
+                <span className="font-medium">{c}, {pct(c, total)}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-sunken overflow-hidden">
                 <div className="bar-grow h-full rounded-r-full bg-chart-a" style={{ width: `${pct(c, total)}%` }} />
@@ -71,7 +71,7 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
             <div key={b} className="mb-2.5 last:mb-0">
               <div className="flex justify-between items-center text-xs text-muted mb-1">
                 <span className="truncate max-w-[160px]">{b}</span>
-                <span className="font-medium flex-shrink-0">{c} · {pct(c, total)}%</span>
+                <span className="font-medium flex-shrink-0">{c}, {pct(c, total)}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-sunken overflow-hidden">
                 <div className="bar-grow h-full rounded-r-full bg-chart-a" style={{ width: `${pct(c, total)}%` }} />
@@ -84,7 +84,7 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
       <div className="rounded-lg bg-surface border border-line p-4">
         <div className="flex justify-between items-center text-xs text-muted mb-1.5">
           <span className="font-medium">Deploy Progress</span>
-          <span>{deployedN} deployed · {total - deployedN} pending</span>
+          <span>{deployedN} deployed, {total - deployedN} pending</span>
         </div>
         <div className="h-2.5 rounded-full bg-sunken overflow-hidden flex">
           <div className="bar-grow h-full bg-chart-a" style={{ width: `${pct(deployedN, total)}%` }} />

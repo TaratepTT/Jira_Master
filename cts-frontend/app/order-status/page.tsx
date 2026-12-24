@@ -48,7 +48,7 @@ export default function OrderStatusPage() {
     if (!(await confirm({
       title: 'ส่งอัปเดตสถานะ order?',
       message: 'ข้อมูลจะถูกส่งไปที่ระบบปลายทางทันที และบันทึกชื่อผู้ส่งกับ IP ไว้ในประวัติการใช้งาน',
-      detail: <span className="font-mono text-[12.5px] leading-relaxed">Message ID {t.messageId}<br />Job {t.jobNo}<br />Order {t.orderNo} · {t.orderTracking}<br />Shipment {t.shipmentNo} · {t.shipmentTracking}</span>,
+      detail: <span className="font-mono text-[12.5px] leading-relaxed">Message ID {t.messageId}<br />Job {t.jobNo}<br />Order {t.orderNo}, {t.orderTracking}<br />Shipment {t.shipmentNo}, {t.shipmentTracking}</span>,
       confirmLabel: 'ส่ง',
     }))) return
     setSending(true); setResult(null)
@@ -71,7 +71,7 @@ export default function OrderStatusPage() {
 
   return (
     <AppShell>
-      <PageHeader title="อัปเดตสถานะ order" description="1 Message ID ต่อ 1 Job, 1 Order และ 1 Shipment กรอกครบทุกช่องแล้วกดส่ง ระบบบันทึกว่าใครส่งจาก IP ไหน (typeImport = CARRIER)" />
+      <PageHeader title="อัปเดตสถานะ order" description="1 Message ID ใช้กับ 1 Job, 1 Order และ 1 Shipment" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="panel panel-pad space-y-5">
           {input(FIELDS[0])}
@@ -90,15 +90,15 @@ export default function OrderStatusPage() {
         </div>
         <div className="space-y-6">
           <section className="panel panel-pad">
-            <h2 className="section-title mb-2">payload ที่จะส่ง</h2>
-            <pre className="max-h-[420px] overflow-auto rounded-md bg-sunken p-3 text-[12px] leading-relaxed" data-testid="os-preview">{JSON.stringify(payload, null, 2)}</pre>
+            <h2 className="section-title mb-2">ข้อมูลที่จะส่ง</h2>
+            <pre tabIndex={0} role="region" aria-label="ข้อมูลที่จะส่ง" className="max-h-[420px] overflow-auto rounded-md bg-sunken p-3 text-[12px] leading-relaxed" data-testid="os-preview">{JSON.stringify(payload, null, 2)}</pre>
           </section>
           {result && (
             <section className={`panel panel-pad ${result.ok ? '' : 'border-danger/40'}`} data-testid="os-result" aria-live="polite">
-              <h2 className={`section-title ${result.ok ? 'text-ok' : 'text-danger'}`}>{result.ok ? 'ส่งสำเร็จ' : 'ไม่สำเร็จ'}{result.status ? ` · HTTP ${result.status}` : ''} <span className="font-normal text-muted num">({result.ms} ms)</span></h2>
+              <h2 className={`section-title ${result.ok ? 'text-ok' : 'text-danger'}`}>{result.ok ? 'ส่งสำเร็จ' : 'ไม่สำเร็จ'}{result.status ? `, HTTP ${result.status}` : ''} <span className="font-normal text-muted num">({result.ms} ms)</span></h2>
               {result.error && <p className="mt-1 text-[13px] text-danger">{result.error}</p>}
-              <pre className="mt-2 max-h-[300px] overflow-auto rounded-md bg-sunken p-3 text-[12px]">{result.response || '(ไม่มีข้อความตอบกลับ)'}</pre>
-              <p className="mt-2 text-[12px] text-faint num">บันทึกในประวัติการใช้งานแล้ว · IP {result.ip} · อ้างอิง {result.requestId}</p>
+              <pre tabIndex={0} role="region" aria-label="คำตอบจากปลายทาง" className="mt-2 max-h-[300px] overflow-auto rounded-md bg-sunken p-3 text-[12px]">{result.response || '(ไม่มีข้อความตอบกลับ)'}</pre>
+              <p className="mt-2 text-[12px] text-faint num">บันทึกในประวัติการใช้งานแล้ว, IP {result.ip}, อ้างอิง {result.requestId}</p>
             </section>
           )}
         </div>

@@ -108,18 +108,18 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(items.length - 1, a + 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(0, a - 1)) }
     else if (e.key === 'Enter') { e.preventDefault(); items[active]?.run() }
-    else if (e.key === 'Escape') { e.preventDefault(); onClose() }
   }
 
   let lastKind: Item['kind'] | null = null
   // Portal to <body>: the nav is a sticky stacking context, the palette must sit above any open modal
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onClick={onClose}>
+    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onClick={onClose}
+      onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() } }}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="ค้นหาและคำสั่ง"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded border border-line bg-surface pop"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-line px-4">

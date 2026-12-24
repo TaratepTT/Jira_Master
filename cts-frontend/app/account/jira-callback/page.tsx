@@ -21,7 +21,7 @@ function JiraCallbackInner() {
     const denied = params.get('error')
     const code = params.get('code')
     const state = params.get('state')
-    if (denied) { setError(denied === 'access_denied' ? 'คุณกดไม่อนุญาตที่หน้า Atlassian — ยังไม่ได้เชื่อมต่อ' : `Atlassian แจ้งข้อผิดพลาด: ${denied}`); return }
+    if (denied) { setError(denied === 'access_denied' ? 'คุณกดไม่อนุญาตที่หน้า Atlassian ยังไม่ได้เชื่อมต่อ' : `Atlassian แจ้งข้อผิดพลาด: ${denied}`); return }
     if (!code || !state) { setError('ไม่พบรหัสยืนยันจาก Atlassian'); return }
     completeJiraConnection(code, state)
       .then(r => router.replace(`/account?jira=${encodeURIComponent(r.message)}`))
