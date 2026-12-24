@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/components/auth/AuthContext'
-import ThemeToggle from '@/components/theme/ThemeToggle'
+import AuthFrame from '@/components/auth/AuthFrame'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -22,17 +22,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center px-4 transition-colors">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-
-      <div className="w-full max-w-sm">
-        <div className="mb-8">
-          <p className="flex items-center gap-2.5"><span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[13px] font-bold tracking-[-0.03em] text-on-accent" aria-hidden>C</span><span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">CTS Report</span></p>
-          <h1 className="mt-6 text-[24px] font-semibold leading-tight text-ink">เข้าสู่ระบบ</h1>
-          <p className="mt-1 text-[14px] text-muted">รายงาน ticket ของทีม Tech Support จาก Jira</p>
-        </div>
+    <AuthFrame title="เข้าสู่ระบบ" note="รายงาน ticket ของทีม Tech Support จาก Jira">
 
         <form onSubmit={handleSubmit} className="panel space-y-4 p-6">
           <div className="space-y-1.5">
@@ -80,7 +70,6 @@ export default function LoginPage() {
           ยังไม่มีบัญชี?{' '}
           <Link href="/register" className="link font-medium">ขอสร้างบัญชี</Link>
         </p>
-      </div>
-    </div>
+    </AuthFrame>
   )
 }

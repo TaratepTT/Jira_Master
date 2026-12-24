@@ -19,6 +19,8 @@ import AgingPanel from '@/components/dashboard/AgingPanel'
 import FlowPanel from '@/components/dashboard/FlowPanel'
 import EscalationPanel from '@/components/dashboard/EscalationPanel'
 import SlaPanel from '@/components/dashboard/SlaPanel'
+import Roll from '@/components/ui/Roll'
+import TicketLine from '@/components/dashboard/TicketLine'
 import BreakdownList from '@/components/dashboard/BreakdownList'
 import MultiSelectFilter from '@/components/dashboard/MultiSelectFilter'
 import SortableHeader from '@/components/dashboard/SortableHeader'
@@ -501,7 +503,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-paper text-ink">
       <AppNav />
 
-      <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-10 space-y-10">
+      <main className="cr-enter mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-10 space-y-10">
         <PageHeader
           back={{ href: '/', label: 'รายงาน' }}
           title={name}
@@ -587,7 +589,7 @@ export default function DashboardPage() {
 
         {/* Headline: the week in one sentence */}
         <section>
-          <p className="max-w-[40rem] text-balance text-[26px] font-semibold leading-[1.35] tracking-[-0.01em] sm:text-[32px]">
+          <p className="display max-w-[44rem] text-balance text-[26px] leading-[1.4] sm:text-[34px]">
             <span className="num">{totalTickets.toLocaleString()}</span> ticket ใน report นี้
             ปิดแล้ว <span className="num">{closedN.toLocaleString()}</span> ยังเปิดอยู่ <span className="num">{openN.toLocaleString()}</span>
           </p>
@@ -599,13 +601,15 @@ export default function DashboardPage() {
             {ag.top3Cat[0] && <>, ประเภทที่เจอบ่อยที่สุดคือ <span className="text-ink">{ag.top3Cat[0].category}</span> ({ag.top3Cat[0].count} ใบ)</>}
           </p>
 
+          <div className="mt-6"><TicketLine tickets={data.tickets} onPick={v => pickAndShow({ status: v })} /></div>
+
           {/* KPI ledger */}
-          <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="mt-[3px] grid grid-cols-2 overflow-hidden rounded-lg bg-surface sm:grid-cols-3 lg:grid-cols-6">
             {ledger.map((c, i) => {
               const inner = (
                 <>
                   <dt className="text-[12px] text-muted">{c.label}</dt>
-                  <dd className={`mt-1 text-[24px] font-semibold leading-none num ${c.tone ? toneText[c.tone] : 'text-ink'}`}>{c.value}</dd>
+                  <dd className={`mt-0.5 text-[30px] ${c.tone ? toneText[c.tone] : 'text-ink'}`}><Roll value={c.value} /></dd>
                   {c.hint && <dd className={`mt-1.5 text-[12px] ${c.onClick ? 'text-accent' : 'text-faint'}`}>{c.hint}</dd>}
                 </>
               )
@@ -810,7 +814,7 @@ export default function DashboardPage() {
                   onClick={() => setInlineEdit(v => !v)}
                   aria-pressed={inlineEdit}
                   title="แก้ BU, Type of Issue, Root Cause และ Resolution ในตารางได้เลย แต่ละช่องบันทึกลง Jira ทันทีที่ออกจากช่อง"
-                  className={inlineEdit ? 'btn-primary' : 'btn'}
+                  className={inlineEdit ? 'btn btn-on' : 'btn'}
                 >
                   {inlineEdit ? 'เลิกแก้ในตาราง' : 'แก้ในตาราง'}
                 </button>

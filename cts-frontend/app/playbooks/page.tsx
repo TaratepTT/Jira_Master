@@ -43,8 +43,8 @@ function FeedbackCard({ id, onDone }: { id: string; onDone: () => void }) {
       <p className="mt-1 text-[16px] font-semibold">{d.title}</p>
       <p className="mt-3 text-[14px]">คู่มือนี้ตรงกับเรื่องของ ticket ไหม</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button onClick={() => give('helpful')} disabled={!!giving} aria-busy={giving === 'helpful'} className={d.feedback === 'helpful' ? 'btn-primary' : 'btn'}>ตรง ช่วยได้</button>
-        <button onClick={() => give('wrong')} disabled={!!giving} aria-busy={giving === 'wrong'} className={d.feedback === 'wrong' ? 'btn-primary' : 'btn'}>ไม่ตรงเรื่อง</button>
+        <button onClick={() => give('helpful')} disabled={!!giving} aria-busy={giving === 'helpful'} className={d.feedback === 'helpful' ? 'btn btn-on' : 'btn'}>ตรง ช่วยได้</button>
+        <button onClick={() => give('wrong')} disabled={!!giving} aria-busy={giving === 'wrong'} className={d.feedback === 'wrong' ? 'btn btn-on' : 'btn'}>ไม่ตรงเรื่อง</button>
         {d.feedback && <span className="text-[13px] text-ok">บันทึกแล้ว ขอบคุณครับ</span>}
       </div>
       <p className="mt-3 text-[12px] text-faint">ใช้ปรับคำค้นของคู่มือ คู่มือที่ถูกบอกว่าไม่ตรงบ่อย ๆ ควรแก้ keyword หรือปิดการส่งอัตโนมัติ</p>

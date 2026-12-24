@@ -23,21 +23,21 @@ export default function BreakdownList({
   return (
     <div className="min-w-0">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
+        <h3 className="display text-[15px] text-ink">{title}</h3>
         <span className="text-[12px] text-faint num">{rows.length} รายการ</span>
       </div>
       {rows.length === 0 ? (
         <p className="py-3 text-[13px] text-faint">{emptyText}</p>
       ) : (
         <ul>
-          {shown.map(([label, n]) => {
+          {shown.map(([label, n], i) => {
             const isActive = active.includes(label)
             const body = (
               <>
                 <span className={`min-w-0 flex-1 truncate text-left ${isActive ? 'font-semibold text-accent' : 'text-ink'}`} title={label}>{label}</span>
                 <span className="hidden sm:block w-20 shrink-0">
-                  <span className="block h-1 rounded-full bg-sunken">
-                    <span className="block h-1 rounded-full bg-accent" style={{ width: `${(n / max) * 100}%` }} />
+                  <span className="block h-[7px] bg-sunken">
+                    <span className="bar-grow block h-[7px] rounded-r-full bg-chart-a" style={{ width: `${(n / max) * 100}%`, animationDelay: `${0.1 + i * 0.04}s` }} />
                   </span>
                 </span>
                 <span className="w-8 shrink-0 text-right font-medium text-ink num">{n}</span>

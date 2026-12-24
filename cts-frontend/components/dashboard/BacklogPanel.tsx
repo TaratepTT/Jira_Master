@@ -70,8 +70,10 @@ export default function BacklogPanel() {
               <g key={r.id}>
                 {hover === i && <rect x={PAD.left + i * slot} y={PAD.top} width={slot} height={ch} className="fill-sunken" />}
                 {/* bottom = older than 14 days, 2px surface gap, then the rest */}
+                <g className="col-grow" style={{ animationDelay: `${Math.min(i, 30) * 0.05}s` }}>
                 {r.over14 > 0 && <rect x={x} y={base - hOld} width={barW} height={hOld} rx={2} className="fill-chart-b" />}
                 {fresh > 0 && <rect x={x} y={base - hOld - hFresh - (r.over14 > 0 ? 2 : 0)} width={barW} height={hFresh} rx={3} className="fill-chart-a" />}
+                </g>
                 {i % every === 0 && <text x={x + barW / 2} y={H - 10} textAnchor="middle" fontSize="11" className="fill-faint">{label(r.date)}</text>}
                 <rect
                   x={PAD.left + i * slot} y={PAD.top} width={slot} height={ch + 22} fill="transparent" className="cursor-pointer"

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/components/auth/AuthContext'
-import ThemeToggle from '@/components/theme/ThemeToggle'
+import AuthFrame from '@/components/auth/AuthFrame'
 
 const inputCls =
   'field py-2.5 text-[14px]'
@@ -35,17 +35,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center px-4 py-10 transition-colors">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-
-      <div className="w-full max-w-sm">
-        <div className="mb-8">
-          <p className="flex items-center gap-2.5"><span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[13px] font-bold tracking-[-0.03em] text-on-accent" aria-hidden>C</span><span className="text-[15px] font-semibold tracking-[-0.01em] text-ink">CTS Report</span></p>
-          <h1 className="mt-6 text-[24px] font-semibold leading-tight text-ink">ขอสร้างบัญชี</h1>
-          <p className="mt-1 text-[14px] text-muted">ผู้ดูแลระบบจะอนุมัติก่อนใช้งานได้</p>
-        </div>
+    <AuthFrame title="ขอสร้างบัญชี" note="ผู้ดูแลระบบจะอนุมัติก่อนใช้งานได้">
 
         {done ? (
           <div className="panel space-y-4 p-6">
@@ -91,7 +81,6 @@ export default function RegisterPage() {
             </p>
           </>
         )}
-      </div>
-    </div>
+    </AuthFrame>
   )
 }

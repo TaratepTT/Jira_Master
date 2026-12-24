@@ -9,8 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@fontsource-variable/anuphan": "^5.3.0",
-    "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource/chakra-petch": "^5.3.1",
     "@fontsource/ibm-plex-sans-thai-looped": "^5.3.1",

@@ -114,7 +114,7 @@ export default function ReportSummaryPage() {
             <select
               value={baseId}
               onChange={e => setBaseId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm max-w-[240px]"
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm max-w-[150px] sm:max-w-[240px]"
             >
               <option value="">— ไม่เทียบ —</option>
               {reports.filter(r => r.id !== id).map(r => (
@@ -129,7 +129,7 @@ export default function ReportSummaryPage() {
       </div>
 
       {/* The page */}
-      <article className="mx-auto my-6 print:my-0 max-w-[210mm] bg-white shadow print:shadow-none px-[12mm] py-[10mm] space-y-5 text-[12px] leading-relaxed">
+      <article className="mx-auto my-6 print:my-0 max-w-[210mm] bg-white shadow print:shadow-none px-5 py-6 sm:px-[12mm] sm:py-[10mm] print:px-[12mm] print:py-[10mm] space-y-5 text-[12px] leading-relaxed">
         <header className="flex items-end justify-between border-b-2 border-[#006a7a] pb-2">
           <div>
             <p className="text-[12px] text-slate-500">สรุปประจำสัปดาห์ ทีม CTS Tech Support</p>
@@ -145,7 +145,7 @@ export default function ReportSummaryPage() {
         {cmpError && <p className="print:hidden text-xs text-red-600">{cmpError}</p>}
 
         {/* KPI row */}
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 print:grid-cols-5">
           {[
             { label: 'Tickets ทั้งหมด', value: total.toLocaleString(), k: kpi('total') },
             { label: 'ปิดแล้ว', value: `${closed} (${closureRate.toFixed(0)}%)`, k: kpi('closureRate') },
@@ -173,7 +173,7 @@ export default function ReportSummaryPage() {
           </ul>
         </Section>
 
-        <div className="grid grid-cols-3 gap-5">
+        <div className="grid gap-5 sm:grid-cols-3 print:grid-cols-3">
           {([
             ['Status', stats.topStatus, 'status'],
             ['Business Unit (Top 5)', stats.topBu, 'businessUnit'],
@@ -194,7 +194,7 @@ export default function ReportSummaryPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-5">
+        <div className="grid gap-5 sm:grid-cols-2 print:grid-cols-2">
           <Section title="ticket ที่ค้างนานที่สุด">
             {stats.ages.length === 0 ? <p className="text-slate-400">ไม่มี ticket ค้าง</p> : (
               <>

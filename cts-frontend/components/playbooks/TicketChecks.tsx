@@ -89,7 +89,7 @@ export default function TicketChecks({ canEdit, onChanged }: { canEdit: boolean;
 
       <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3">
         {FILTERS.map(([k, label, fn]) => (
-          <button key={k} onClick={() => setFilter(k)} className={filter === k ? 'btn-primary py-1' : 'btn-quiet py-1'} aria-pressed={filter === k}>
+          <button key={k} onClick={() => setFilter(k)} className={filter === k ? 'btn btn-on py-1' : 'btn-quiet py-1'} aria-pressed={filter === k}>
             {label} <span className="num opacity-70">{(checks ?? []).filter(fn).length}</span>
           </button>
         ))}

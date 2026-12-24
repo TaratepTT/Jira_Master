@@ -74,8 +74,10 @@ function FlowChart({ weeks }: { weeks: Week[] }) {
           return (
             <g key={w.key}>
               {hover === i && <rect x={PAD.left + i * slot} y={PAD.top} width={slot} height={ch} className="fill-sunken" />}
+              <g className="col-grow" style={{ animationDelay: `${Math.min(i, 30) * 0.03}s` }}>
               <path d={bar(x0, w.created)} className={CREATED_FILL} />
               <path d={bar(x0 + barW + 2, w.resolved)} className={RESOLVED_FILL} />
+              </g>
               {i % labelEvery === 0 && (
                 <text x={PAD.left + i * slot + slot / 2} y={H - 10} textAnchor="middle" fontSize="11" className="fill-faint">{shortThaiDate(w.key)}</text>
               )}

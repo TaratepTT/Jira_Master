@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-// Self-hosted fonts (no Google Fonts call at build time).
-// Geist sets Latin text and numbers; it has no Thai, so Thai falls through to Anuphan, a Thai face
-// drawn to sit with modern grotesques. Geist Mono is used only for ticket keys.
-import '@fontsource-variable/geist'
-import '@fontsource-variable/anuphan'
+// Self-hosted fonts (no Google Fonts call). Both faces carry Thai and Latin.
+// Chakra Petch: headings and big numbers. IBM Plex Sans Thai Looped: everything you read. Geist Mono: ticket keys only.
+import '@fontsource/chakra-petch/600.css'
+import '@fontsource/ibm-plex-sans-thai-looped/400.css'
+import '@fontsource/ibm-plex-sans-thai-looped/500.css'
+import '@fontsource/ibm-plex-sans-thai-looped/600.css'
 import '@fontsource-variable/geist-mono'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="th"
       suppressHydrationWarning
-      style={{ ['--font-sans' as string]: "'Geist Variable', 'Anuphan Variable'", ['--font-mono' as string]: "'Geist Mono Variable'" }}
+      style={{ ['--font-sans' as string]: "'IBM Plex Sans Thai Looped'", ['--font-display' as string]: "'Chakra Petch'", ['--font-mono' as string]: "'Geist Mono Variable'" }}
     >
       <body className="font-sans bg-paper text-ink">
         <ThemeProvider>

@@ -34,7 +34,10 @@ const config: Config = {
         'ok-soft': v('ok-soft'),
         sidebar: v('sidebar'),
       },
+      // plates, not cards: tight corners everywhere
+      borderRadius: { sm: '2px', DEFAULT: '3px', md: '4px', lg: '4px', xl: '6px' },
       fontFamily: {
+        display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },

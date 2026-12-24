@@ -88,8 +88,10 @@ function StackedBars({ points }: { points: LinePoint[] }) {
           const yc = y(p.closed), yt = y(p.total)
           return (
             <g key={i} opacity={hover === null || hover === i ? 1 : 0.45}>
+              <g className="col-grow" style={{ animationDelay: `${Math.min(i, 30) * 0.025}s` }}>
               {p.closed > 0 && <rect x={x(i) - bw / 2} y={yc} width={bw} height={PAD.top + ch - yc} rx={2} className="fill-ok" />}
               {p.open > 0 && <rect x={x(i) - bw / 2} y={yt} width={bw} height={yc - yt - (p.closed > 0 ? 1.5 : 0)} rx={2} className="fill-chart-b" />}
+              </g>
               {i % every === 0 && <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" className="fill-faint">{p.label}</text>}
               <rect x={x(i) - slot / 2} y={PAD.top} width={slot} height={ch + 20} fill="transparent"
                 onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />

@@ -124,21 +124,21 @@ export default function SlaPanel({
 
       <div className="mt-4 flex flex-wrap gap-8">
         <div>
-          <p className="text-[24px] font-semibold leading-none num">{stats.resolved ? `${pct(stats.met, stats.resolved)}%` : '—'}</p>
+          <p className="display text-[28px] leading-tight num">{stats.resolved ? `${pct(stats.met, stats.resolved)}%` : '—'}</p>
           <p className="mt-1 text-[12px] text-muted">แก้ทันเป้า ({stats.met} จาก {stats.resolved} ที่ resolve แล้ว)</p>
         </div>
         <div>
-          <p className={`text-[24px] font-semibold leading-none num ${stats.over ? 'text-danger' : ''}`}>{stats.over}</p>
+          <p className={`display text-[28px] leading-tight num ${stats.over ? 'text-danger' : ''}`}>{stats.over}</p>
           <p className="mt-1 text-[12px] text-muted">ยังเปิดและเกินเป้าแล้ว</p>
         </div>
         <div>
-          <p className={`text-[24px] font-semibold leading-none num ${stats.near ? 'text-attention' : ''}`}>{stats.near}</p>
+          <p className={`display text-[28px] leading-tight num ${stats.near ? 'text-attention' : ''}`}>{stats.near}</p>
           <p className="mt-1 text-[12px] text-muted">ใกล้เกินเป้า (ใช้ไปแล้ว 75% ขึ้นไป)</p>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-2">
-        <table className="w-full self-start text-[13px]">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
+        <div className="min-w-0 self-start overflow-x-auto"><table className="w-full self-start text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-[12px] text-muted">
               <th className="py-1.5 pr-2 font-medium">Priority</th>
@@ -161,7 +161,7 @@ export default function SlaPanel({
               )
             })}
           </tbody>
-        </table>
+        </table></div>
 
         <div>
           <p className="mb-2 text-[13px] font-semibold">ต้องรีบดู</p>

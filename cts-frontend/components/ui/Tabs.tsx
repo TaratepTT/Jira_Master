@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 // Underlined tab row (WAI-ARIA tabs: arrow keys move between tabs). The panels are rendered by the
 // caller; give each panel id={`${idPrefix}-panel-${tab.id}`} role="tabpanel".
@@ -17,6 +17,14 @@ export default function Tabs({
   className?: string
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
+  // one marker slides under the chosen tab
+  const [mark, setMark] = useState<{ x: number; w: number } | null>(null)
+  const sizes = tabs.map(t => `${t.id}${t.count ?? ''}`).join()
+  useEffect(() => {
+    const place = () => { const b = refs.current[active]; if (b) setMark({ x: b.offsetLeft + 8, w: b.offsetWidth - 16 }) }
+    place(); window.addEventListener('resize', place); void document.fonts?.ready.then(place)
+    return () => window.removeEventListener('resize', place)
+  }, [active, sizes])
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : n ? (i + n + tabs.length) % tabs.length : -1
@@ -27,7 +35,7 @@ export default function Tabs({
   }
   return (
     <div className={`${sticky ? 'sticky top-12 z-20 lg:top-0' : ''} -mx-4 border-b border-line bg-paper px-4 sm:-mx-8 sm:px-8 ${className}`}>
-      <div role="tablist" className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="relative -mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t, i) => {
           const on = t.id === active
           return (
@@ -42,7 +50,7 @@ export default function Tabs({
               tabIndex={on ? 0 : -1}
               onClick={() => onChange(t.id)}
               onKeyDown={e => onKey(e, i)}
-              className={`relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[13.5px] font-medium transition-colors ${
+              className={`relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-semibold transition-colors ${
                 on ? 'text-ink' : 'text-muted hover:text-ink'
               }`}
             >
@@ -52,10 +60,10 @@ export default function Tabs({
                   t.tone === 'danger' ? 'bg-danger-soft text-danger' : t.tone === 'attention' ? 'bg-attention-soft text-attention' : 'bg-sunken text-muted'
                 }`}>{t.count}</span>
               )}
-              {on && <span className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-accent" aria-hidden />}
             </button>
           )
         })}
+        {mark && <span className="absolute bottom-0 left-0 h-1 bg-[var(--signal)] transition-[transform,width] duration-300 ease-out" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} aria-hidden />}
       </div>
     </div>
   )

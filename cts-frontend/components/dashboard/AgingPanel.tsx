@@ -103,7 +103,7 @@ export default function AgingPanel({
             ))}
           </div>
 
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+          <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
             {/* Oldest open tickets */}
             <div>
               <p className="text-xs font-semibold text-muted mb-2">

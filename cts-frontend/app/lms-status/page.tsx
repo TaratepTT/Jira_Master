@@ -1,10 +1,7 @@
 'use client'
 
-import '@fontsource/chakra-petch/600.css'
-import '@fontsource/ibm-plex-sans-thai-looped/400.css'
-import '@fontsource/ibm-plex-sans-thai-looped/600.css'
 import './control-room.css'
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import AppShell from '@/components/layout/AppShell'
 import { useAuth } from '@/components/auth/AuthContext'
@@ -29,7 +26,6 @@ const cleanToken = (t: string) => t.trim().replace(/^bearer\s+/i, '')
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '')
 const REF_ID = /^[A-Za-z0-9_-]{1,40}$/
 const MAX_FAILS = 3 // the same failure in a row usually means the target is down: stop and ask
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 function tokenExp(token: string): number | null | undefined { // undefined = not a JWT, null = no expiry in it
   const p = cleanToken(token).split('.')
@@ -96,7 +92,6 @@ export default function LmsStatusPage() {
   const busy = useRef(false)
   const nextId = useRef(1)
 
-  useIsoLayoutEffect(() => { document.documentElement.classList.add('cr-page'); return () => document.documentElement.classList.remove('cr-page') }, [])
   const loadConfig = useCallback(() => {
     setLoadError('')
     getLmsConfig().then(c => { setBus(c.bus); setMaxRows(c.maxRows) }).catch(e => setLoadError(errMsg(e, 'โหลดรายการหลักสูตรไม่สำเร็จ')))

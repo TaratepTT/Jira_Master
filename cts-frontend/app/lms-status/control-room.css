@@ -1,26 +1,6 @@
-/* Control-room look, trial on the LMS page only. While the page is open, <html> has .cr-page and the app's
-   own colour tokens are swapped, so the sidebar, dialogs and toasts match. Remove the class and nothing remains. */
-html.cr-page {
-  --paper: #dce7e3; --surface: #eff6f3; --sunken: #cfddd8; --ink: #0b2a32; --muted: #3a5c62; --faint: #43666c;
-  --line: #bdd0cb; --line-strong: #93afab; --accent: #0b5e6b; --accent-strong: #08464f; --accent-soft: #c6dedb; --on-accent: #ffffff;
-  --attention: #8a5200; --attention-soft: #f7e6c4; --danger: #b32a22; --danger-soft: #f6d9d5; --ok: #0d6b45; --ok-soft: #cbe9d9;
-  --sidebar: #e8f1ed; --ring: rgba(11, 94, 107, 0.25);
-  --cr-desk: #f6faf8; --cr-map: #eaf2ef; --cr-bed: #b2c7c4; --cr-well: #ffffff; --cr-well-line: #93afab; --cr-stop-on: #ffffff;
-  --cr-prog: #ffffff; --cr-pbed: #cfddd8; --cr-btn: #cfe0dc; --cr-btn-h: #bcd3ce; --cr-now: #fff2cf; --cr-alert: #b32a22; --cr-alert-ink: #ffffff;
-  --cr-l0: #b45309; --cr-l1: #00728f; --cr-l2: #3558c8; --cr-l3: #ab2a88; --cr-l4: #7540c8; --cr-l5: #80561d; --cr-l6: #6d6400;
-}
-html.cr-page.dark {
-  --paper: #0b2a32; --surface: #123b44; --sunken: #08222a; --ink: #eef5f0; --muted: #a6c3c3; --faint: #8fb0b1;
-  --line: #1c4a53; --line-strong: #356a72; --accent: #ffc247; --accent-strong: #ffd57f; --accent-soft: #1f515b; --on-accent: #0b2a32;
-  --attention: #ffc247; --attention-soft: #46401f; --danger: #ff8579; --danger-soft: #4b2c30; --ok: #72e6ab; --ok-soft: #14493f;
-  --sidebar: #0b2a32; --ring: rgba(255, 194, 71, 0.3);
-  --cr-desk: #123b44; --cr-map: #0f333b; --cr-bed: #28545d; --cr-well: #08222a; --cr-well-line: #2a5b64; --cr-stop-on: #eef5f0;
-  --cr-prog: #184a54; --cr-pbed: #08222a; --cr-btn: #1f515b; --cr-btn-h: #2c6772; --cr-now: #184a54; --cr-alert: #ff6b5e; --cr-alert-ink: #2b0906;
-  --cr-l0: #ff9f4a; --cr-l1: #5fd0f0; --cr-l2: #93b6ff; --cr-l3: #f08fd6; --cr-l4: #c7a6ff; --cr-l5: #e2bd8c; --cr-l6: #f2e27a;
-}
-
-.cr { container-type: inline-size; font-family: 'IBM Plex Sans Thai Looped', var(--font-sans), sans-serif; font-size: 14px; line-height: 1.6; color: var(--ink); }
-.cr-d { font-family: 'Chakra Petch', var(--font-sans), sans-serif; font-weight: 600; }
+/* Layout of the LMS page. Colours and fonts are the app's own tokens, in app/globals.css. */
+.cr { container-type: inline-size; font-family: var(--font-sans), sans-serif; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.cr-d { font-family: var(--font-display), sans-serif; font-weight: 600; }
 .cr-mut { color: var(--muted); }
 .cr h1 { margin: 0; font-size: 32px; line-height: 1.4; }
 
@@ -70,7 +50,7 @@ textarea.cr-in { height: auto; padding: 8px 12px; }
 .cr-caret { margin-left: auto; transition: transform 0.25s; }
 .cr-sel[data-state='open'] .cr-caret { transform: rotate(180deg); }
 .cr-dot { width: 10px; height: 14px; flex: none; border-radius: 3px 5px 5px 3px; }
-.cr-menu { z-index: 80; min-width: var(--radix-select-trigger-width); max-height: var(--radix-select-content-available-height); overflow: hidden; border-radius: 4px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -10px #0008; font-family: 'IBM Plex Sans Thai Looped', var(--font-sans), sans-serif; transform-origin: var(--radix-select-content-transform-origin); animation: cr-menu 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.cr-menu { z-index: 80; min-width: var(--radix-select-trigger-width); max-height: var(--radix-select-content-available-height); overflow: hidden; border-radius: 4px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -10px #0008; font-family: var(--font-sans), sans-serif; transform-origin: var(--radix-select-content-transform-origin); animation: cr-menu 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
 @keyframes cr-menu { from { opacity: 0; transform: scaleY(0.7); } }
 .cr-opt { display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 12px; font-size: 14px; outline: 0; cursor: pointer; user-select: none; }
 .cr-opt[data-highlighted] { background: var(--accent-soft); }

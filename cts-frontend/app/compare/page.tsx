@@ -71,7 +71,7 @@ function BreakdownCard({ t, baseLabel, currentLabel }: { t: CompareTable; baseLa
                 <td className="py-1.5 pr-3 text-ink">
                   <p className="break-words">{r.name}</p>
                   <div className="mt-1 h-1 rounded-full bg-sunken overflow-hidden">
-                    <div className="h-full bg-accent" style={{ width: `${(r.current / max) * 100}%` }} />
+                    <div className="bar-grow h-full bg-chart-a" style={{ width: `${(r.current / max) * 100}%` }} />
                   </div>
                 </td>
                 <td className="py-1.5 px-2 text-right tabular-nums text-muted">{r.base}</td>

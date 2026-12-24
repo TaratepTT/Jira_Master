@@ -99,14 +99,14 @@ function DialogView({ open, onDone }: { open: Open; onDone: () => void }) {
         aria-modal="true"
         aria-labelledby="app-dialog-title"
         aria-describedby={o.message ? 'app-dialog-msg' : undefined}
-        className="dialog-panel pop relative w-full max-w-[420px] rounded-[14px] border border-line bg-surface p-5 sm:p-6"
+        className="dialog-panel pop relative w-full max-w-[420px] rounded-lg bg-surface p-5 sm:p-6"
       >
         <div className="flex gap-4">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconTone}`} aria-hidden>
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.7}><path strokeLinecap="round" strokeLinejoin="round" d={iconPath} /></svg>
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
-            <h2 id="app-dialog-title" className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">{o.title}</h2>
+            <h2 id="app-dialog-title" className="text-[19px] leading-snug text-ink">{o.title}</h2>
             {o.message && <div id="app-dialog-msg" className="mt-1.5 text-[14px] leading-relaxed text-muted">{o.message}</div>}
             {isConfirm && (o as ConfirmOptions).detail && (
               <div className="mt-3 rounded-md border border-line bg-sunken px-3 py-2 text-[13px] text-ink [overflow-wrap:anywhere]">{(o as ConfirmOptions).detail}</div>

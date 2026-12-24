@@ -47,9 +47,9 @@ export default function EscalationPanel({
       ) : (
         <>
           <div className="mt-4 flex flex-wrap gap-8">
-            <div><p className="text-[24px] font-semibold leading-none num">{pct(total - beyondL1, total)}%</p><p className="mt-1 text-[12px] text-muted">จบที่ L1 ({total - beyondL1} ใบ)</p></div>
-            <div><p className="text-[24px] font-semibold leading-none num">{pct(beyondL1, total)}%</p><p className="mt-1 text-[12px] text-muted">ส่งต่อ L2 ขึ้นไป ({beyondL1} ใบ)</p></div>
-            <div><p className={`text-[24px] font-semibold leading-none num ${toL3 ? 'text-danger' : ''}`}>{pct(toL3, total)}%</p><p className="mt-1 text-[12px] text-muted">ไปถึง L3 ({toL3} ใบ)</p></div>
+            <div><p className="display text-[28px] leading-tight num">{pct(total - beyondL1, total)}%</p><p className="mt-1 text-[12px] text-muted">จบที่ L1 ({total - beyondL1} ใบ)</p></div>
+            <div><p className="display text-[28px] leading-tight num">{pct(beyondL1, total)}%</p><p className="mt-1 text-[12px] text-muted">ส่งต่อ L2 ขึ้นไป ({beyondL1} ใบ)</p></div>
+            <div><p className={`display text-[28px] leading-tight num ${toL3 ? 'text-danger' : ''}`}>{pct(toL3, total)}%</p><p className="mt-1 text-[12px] text-muted">ไปถึง L3 ({toL3} ใบ)</p></div>
           </div>
           <div className="mt-5 overflow-x-auto">
             <table className="w-full text-[13px]">
@@ -69,7 +69,7 @@ export default function EscalationPanel({
                     <td className="py-2 px-2">
                       <div className="flex items-center gap-2">
                         <span className="block h-1.5 w-28 rounded-full bg-sunken">
-                          <span className="block h-1.5 rounded-full bg-chart-b" style={{ width: `${pct(r.l2, r.n)}%` }} />
+                          <span className="bar-grow block h-1.5 rounded-r-full bg-chart-b" style={{ width: `${pct(r.l2, r.n)}%` }} />
                         </span>
                         <span className="num">{pct(r.l2, r.n)}%</span>
                         <span className="text-faint num">({r.l2})</span>

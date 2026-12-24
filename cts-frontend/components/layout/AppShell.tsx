@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import BrandMark from './BrandMark'
 import CommandPalette, { useCommandPaletteShortcut } from './CommandPalette'
 import ShortcutsHelp from './ShortcutsHelp'
 import { useAuth } from '@/components/auth/AuthContext'
@@ -37,7 +38,7 @@ export function Icon({ name, className = 'h-4 w-4' }: { name: keyof typeof ICON 
   )
 }
 
-type NavItem = { href: string; label: string; icon: string; match: (p: string) => boolean; show: boolean }
+type NavItem = { href: string; label: string; match: (p: string) => boolean; show: boolean }
 
 // The watcher line at the foot of the sidebar is read once a minute at most, shared by every page.
 let watchCache: { at: number; watch: WatchState; waiting: number } | null = null
@@ -59,6 +60,41 @@ function useWatchPulse(enabled: boolean) {
 }
 
 const timeTh = (iso: string) => new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+
+// ── The menu as one line: a car waits at the current page and rides to the next one ──
+let lastStop: number | null = null // remembered between pages, because each page mounts its own menu
+function LineMenu({ groups, pathname }: { groups: Array<{ label: string; items: NavItem[] }>; pathname: string }) {
+  const here = useRef<HTMLAnchorElement>(null)
+  const [at, setAt] = useState<number | null>(lastStop)
+  const seen = groups.flatMap(g => g.items.filter(i => i.show)).length // roles arrive late and move the stops
+  useEffect(() => {
+    const a = here.current
+    const y = a && a.offsetHeight ? a.offsetTop + a.offsetHeight / 2 - 15 : null
+    const f = requestAnimationFrame(() => setAt(y))
+    if (y !== null) lastStop = y
+    return () => cancelAnimationFrame(f)
+  }, [pathname, seen])
+  return (
+    <div className="nav-line">
+      {groups.map(g => {
+        const items = g.items.filter(i => i.show)
+        if (!items.length) return null
+        return (
+          <div key={g.label} className="mb-3">
+            <p className="pb-0.5 pl-10 text-[12px] text-faint">{g.label}</p>
+            <ul>
+              {items.map(i => {
+                const active = i.match(pathname)
+                return <li key={i.href}><Link ref={active ? here : undefined} href={i.href} aria-current={active ? 'page' : undefined} className="nav-stop">{i.label}</Link></li>
+              })}
+            </ul>
+          </div>
+        )
+      })}
+      {at !== null && <span className="nav-car" style={{ transform: `translateY(${at}px)` }} aria-hidden />}
+    </div>
+  )
+}
 
 // ── App navigation: fixed sidebar on wide screens, top bar + drawer on small ones ──
 export function AppNav() {
@@ -83,19 +119,19 @@ export function AppNav() {
 
   const groups: Array<{ label: string; items: NavItem[] }> = [
     { label: 'รายงาน', items: [
-      { href: '/', label: 'รายงาน', icon: 'reports', match: p => p === '/' || p.startsWith('/dashboard') || p.startsWith('/history'), show: true },
-      { href: '/jira', label: 'ดึงข้อมูลจาก Jira', icon: 'sync', match: p => p.startsWith('/jira') || p.startsWith('/upload'), show: canEdit },
-      { href: '/compare', label: 'เปรียบเทียบ', icon: 'compare', match: p => p.startsWith('/compare'), show: true },
+      { href: '/', label: 'รายงาน', match: p => p === '/' || p.startsWith('/dashboard') || p.startsWith('/history'), show: true },
+      { href: '/jira', label: 'ดึงข้อมูลจาก Jira', match: p => p.startsWith('/jira') || p.startsWith('/upload'), show: canEdit },
+      { href: '/compare', label: 'เปรียบเทียบ', match: p => p.startsWith('/compare'), show: true },
     ] },
     { label: 'ช่วยทีม L1', items: [
-      { href: '/playbooks', label: 'คู่มือ L1', icon: 'playbooks', match: p => p.startsWith('/playbooks'), show: true },
-      { href: '/order-status', label: 'อัปเดตสถานะ order', icon: 'send', match: p => p.startsWith('/order-status'), show: true },
+      { href: '/playbooks', label: 'คู่มือ L1', match: p => p.startsWith('/playbooks'), show: true },
+      { href: '/order-status', label: 'อัปเดตสถานะ order', match: p => p.startsWith('/order-status'), show: true },
     ] },
     { label: 'ผู้ดูแลระบบ', items: [
-      { href: '/lms-status', label: 'อัปเดตผลอบรม LMS', icon: 'course', match: p => p.startsWith('/lms-status'), show: isAdmin },
-      { href: '/admin/users', label: 'ผู้ใช้', icon: 'users', match: p => p.startsWith('/admin/users'), show: isAdmin },
-      { href: '/admin/audit', label: 'ประวัติการใช้งาน', icon: 'audit', match: p => p.startsWith('/admin/audit'), show: isAdmin },
-      { href: '/admin/system', label: 'สถานะระบบ', icon: 'pulse', match: p => p.startsWith('/admin/system'), show: isAdmin },
+      { href: '/lms-status', label: 'อัปเดตผลอบรม LMS', match: p => p.startsWith('/lms-status'), show: isAdmin },
+      { href: '/admin/users', label: 'ผู้ใช้', match: p => p.startsWith('/admin/users'), show: isAdmin },
+      { href: '/admin/audit', label: 'ประวัติการใช้งาน', match: p => p.startsWith('/admin/audit'), show: isAdmin },
+      { href: '/admin/system', label: 'สถานะระบบ', match: p => p.startsWith('/admin/system'), show: isAdmin },
     ] },
   ]
 
@@ -105,9 +141,9 @@ export function AppNav() {
     <>
       <div className="flex h-14 items-center gap-2.5 px-4">
         <Link href="/" className="flex items-center gap-2.5 rounded-md">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-[13px] font-bold tracking-[-0.03em] text-on-accent" aria-hidden>C</span>
+          <BrandMark />
           <span className="leading-tight">
-            <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink">CTS Report</span>
+            <span className="block display text-[18px] leading-tight text-ink">CTS Report</span>
             <span className="block text-[11px] text-faint">Support console</span>
           </span>
         </Link>
@@ -118,7 +154,7 @@ export function AppNav() {
           type="button"
           onClick={openPalette}
           aria-label="ค้นหา (Ctrl+K)"
-          className="flex h-8 w-full items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-muted"
+          className="flex h-8 w-full items-center gap-2 rounded-md border border-line-strong bg-[var(--cr-well)] px-2.5 text-[13px] text-faint transition-colors hover:border-line-strong hover:text-muted"
         >
           <Icon name="search" className="h-3.5 w-3.5" />
           <span className="flex-1 text-left">ค้นหา ticket หรือหน้า</span>
@@ -126,35 +162,8 @@ export function AppNav() {
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-2" aria-label="เมนูหลัก">
-        {groups.map(g => {
-          const items = g.items.filter(i => i.show)
-          if (!items.length) return null
-          return (
-            <div key={g.label} className="mb-4">
-              <p className="px-2 pb-1 text-[11.5px] font-medium text-faint">{g.label}</p>
-              <ul className="space-y-0.5">
-                {items.map(i => {
-                  const active = i.match(pathname)
-                  return (
-                    <li key={i.href}>
-                      <Link
-                        href={i.href}
-                        aria-current={active ? 'page' : undefined}
-                        className={`relative flex h-8 items-center gap-2.5 rounded-md px-2 text-[13.5px] transition-colors ${
-                          active ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-sunken hover:text-ink'
-                        }`}
-                      >
-                        <Icon name={i.icon} />
-                        {i.label}
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          )
-        })}
+      <nav className="flex-1 overflow-y-auto px-1 py-2" aria-label="เมนูหลัก">
+        <LineMenu groups={groups} pathname={pathname} />
       </nav>
 
       {/* live line: when new tickets were last checked, and how many good matches still wait for a person */}
@@ -207,8 +216,8 @@ export function AppNav() {
           <Icon name="menu" className="h-5 w-5" />
         </button>
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded bg-accent text-[11px] font-bold text-on-accent" aria-hidden>C</span>
-          <span className="text-[14px] font-semibold text-ink">CTS Report</span>
+          <BrandMark />
+          <span className="display text-[17px] text-ink">CTS Report</span>
         </Link>
         <span className="flex-1" />
         <button type="button" onClick={openPalette} aria-label="ค้นหา" className="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-sunken hover:text-ink">
@@ -252,7 +261,7 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold leading-[1.2] tracking-[-0.022em] text-ink">{title}</h1>
+          <h1 className="text-[30px] leading-[1.35] text-ink">{title}</h1>
           {description && <p className="mt-1.5 max-w-[44rem] text-[14px] leading-relaxed text-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -267,7 +276,7 @@ export default function AppShell({ children, width = 'wide' }: { children: React
   return (
     <div className="min-h-screen bg-paper text-ink">
       <AppNav />
-      <main className={`mx-auto px-4 py-8 sm:px-8 lg:py-10 ${width === 'narrow' ? 'max-w-[800px]' : 'max-w-[1240px]'}`}>
+      <main className={`cr-enter mx-auto px-4 py-8 sm:px-8 lg:py-10 ${width === 'narrow' ? 'max-w-[800px]' : 'max-w-[1240px]'}`}>
         {children}
       </main>
     </div>

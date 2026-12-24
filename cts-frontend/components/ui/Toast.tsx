@@ -74,7 +74,7 @@ function ToastView({ item, onDone }: { item: ToastItem; onDone: () => void }) {
       role={item.tone === 'danger' ? 'alert' : 'status'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="toast pop pointer-events-auto flex w-full max-w-[380px] items-center gap-3 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[13.5px] text-ink"
+      className="toast pop pointer-events-auto flex w-full max-w-[380px] items-center gap-3 rounded-lg bg-surface px-3.5 py-2.5 text-[13.5px] text-ink"
     >
       <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
       <span className="min-w-0 flex-1">{item.text}</span>

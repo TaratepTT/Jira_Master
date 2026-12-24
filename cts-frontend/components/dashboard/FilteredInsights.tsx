@@ -59,7 +59,7 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
                 <span className="font-medium">{c} · {pct(c, total)}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-sunken overflow-hidden">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${pct(c, total)}%` }} />
+                <div className="bar-grow h-full rounded-r-full bg-chart-a" style={{ width: `${pct(c, total)}%` }} />
               </div>
             </div>
           ))}
@@ -74,7 +74,7 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
                 <span className="font-medium flex-shrink-0">{c} · {pct(c, total)}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-sunken overflow-hidden">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${pct(c, total)}%` }} />
+                <div className="bar-grow h-full rounded-r-full bg-chart-a" style={{ width: `${pct(c, total)}%` }} />
               </div>
             </div>
           ))}
@@ -87,7 +87,7 @@ export default function FilteredInsights({ tickets }: { tickets: TicketDetail[] 
           <span>{deployedN} deployed · {total - deployedN} pending</span>
         </div>
         <div className="h-2.5 rounded-full bg-sunken overflow-hidden flex">
-          <div className="h-full bg-accent" style={{ width: `${pct(deployedN, total)}%` }} />
+          <div className="bar-grow h-full bg-chart-a" style={{ width: `${pct(deployedN, total)}%` }} />
         </div>
       </div>
     </div>
