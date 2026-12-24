@@ -60,20 +60,21 @@ textarea.cr-in { height: auto; padding: 8px 12px; }
 .cr-map { background: var(--cr-map); border-radius: 0 0 4px 4px; padding: 20px 22px 22px; }
 .cr-field { display: grid; grid-template-columns: minmax(0, 1fr) 104px 148px; padding-top: 18px; transition: filter 0.5s; }
 .cr-field.halt { filter: saturate(0.25) brightness(0.86); }
-.cr-line { display: grid; grid-template-columns: 104px 96px minmax(0, 1fr); height: 78px; transition: opacity 0.5s; }
+.cr-line { display: grid; grid-template-columns: 104px 96px minmax(0, 1fr); height: 90px; transition: opacity 0.5s; }
 .cr-line.off { opacity: 0.42; }
 .cr-name { padding-top: 12px; font-size: 16px; line-height: 1.3; }
 .cr-name .cr-mut { font-size: 12px; line-height: 1.5; }
-.cr-rail { position: relative; height: 78px; }
-.cr-bed, .cr-lit { position: absolute; top: 25px; right: 0; left: 0; height: 6px; transform-origin: 0 0; }
-.cr-bed { left: -96px; background: var(--cr-bed); }
-.cr-stop { position: absolute; top: 16px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 5px solid var(--cr-bed); background: var(--cr-map); transition: border-color 0.3s, background 0.3s; }
-.cr-ring { position: absolute; inset: -5px; border: 3px solid; border-radius: 50%; opacity: 0; animation: cr-ring 0.8s ease-out; }
+.cr-rail { position: relative; height: 90px; }
+.cr-bed, .cr-lit { position: absolute; top: 22px; right: 0; left: 0; height: 16px; transform-origin: 0 0; }
+.cr-rail::after { content: ''; position: absolute; top: 29px; right: 0; left: -96px; height: 2px; background: repeating-linear-gradient(90deg, var(--lane) 0 12px, transparent 12px 24px); }
+.cr-bed { left: -96px; background: var(--road); border-radius: 3px 0 0 3px; }
+.cr-stop { position: absolute; top: -5px; z-index: 1; width: 22px; height: 29px; margin-left: -11px; color: var(--cr-bed); transform-origin: 50% 100% !important; transition: color 0.3s; }
+.cr-ring { position: absolute; top: -3px; left: -3px; width: 28px; height: 28px; border: 3px solid; border-radius: 50%; opacity: 0; animation: cr-ring 0.8s ease-out; }
 @keyframes cr-ring { from { opacity: 1; transform: scale(0.8); } to { opacity: 0; transform: scale(2.6); } }
 .cr-sname { position: absolute; top: 43px; width: 236px; margin-left: -118px; text-align: center; font-size: 11.5px; line-height: 1.35; }
-.cr-car { position: absolute; top: 28px; width: 0; height: 0; }
-.cr-car i { position: absolute; top: -13px; left: -9px; width: 18px; height: 26px; border-radius: 5px 9px 9px 5px; border: 3px solid var(--cr-map); transition: background 0.3s; }
-.cr-car b { position: absolute; bottom: 15px; left: 0; padding: 0 7px; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 20px; white-space: nowrap; transform: translateX(-50%); }
+.cr-car { position: absolute; top: 35px; width: 0; height: 0; }
+.cr-car svg { position: absolute; bottom: 0; left: -20px; width: 40px; max-width: none; }
+.cr-car b { position: absolute; bottom: 34px; left: 0; padding: 0 7px; border-radius: 3px; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 20px; white-space: nowrap; transform: translateX(-50%); }
 .cr-conn { display: block; width: 104px; overflow: visible; }
 .cr-fly { animation: cr-fly 0.6s cubic-bezier(0.4, 0, 0.3, 1) 0.35s both; }
 @keyframes cr-fly { from { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 92% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
@@ -86,19 +87,16 @@ textarea.cr-in { height: auto; padding: 8px 12px; }
 /* progress line: stays on screen while the list scrolls */
 .cr-prog { position: sticky; top: 0; bottom: 0; z-index: 20; margin-top: 3px; padding: 14px 22px 20px; background: var(--cr-prog); box-shadow: 0 0 0 3px var(--paper); }
 .cr-pct { min-width: 2.3em; text-align: right; font-size: 42px; line-height: 1.1; }
-.cr-pline { position: relative; height: 12px; margin: 22px 12px 0 0; background: var(--cr-pbed); }
+.cr-pline { position: relative; height: 18px; margin: 46px 0 0; background: var(--road); }
+.cr-pline::after { content: ''; position: absolute; top: 8px; right: 0; left: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--lane) 0 16px, transparent 16px 32px); }
 .cr-pfill { position: absolute; inset: 0 auto 0 0; overflow: hidden; background: #ffc247; transition: background 0.4s; }
 .cr-pfill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #fff9 50%, transparent 70%); transform: translateX(-100%); }
 .cr-prog.run .cr-pfill::after { animation: cr-sweep 1.1s linear infinite; }
 @keyframes cr-sweep { to { transform: translateX(100%); } }
 .cr-prog.stop .cr-pfill { background: #ff6b5e; }
 .cr-prog.end .cr-pfill { background: #35b980; }
-.cr-pcar { position: absolute; top: -10px; width: 44px; height: 32px; margin-left: -36px; border-radius: 6px 16px 16px 6px; border: 4px solid var(--cr-prog); background: var(--ink); }
-.cr-pcar::before { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 8px; border-radius: 2px 5px 2px 2px; background: var(--cr-prog); }
-.cr-pcar::after { content: ''; position: absolute; top: 5px; right: 18px; left: 5px; height: 8px; border-radius: 2px; background: var(--cr-prog); }
-.cr-prog.run .cr-pcar { animation: cr-rumble 0.28s linear infinite; }
-@keyframes cr-rumble { 50% { transform: translateY(-1.5px); } }
-.cr-pbad { position: absolute; top: -3px; width: 5px; height: 18px; margin-left: -3px; background: #e5483b; animation: cr-pop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.cr-pcar { position: absolute; bottom: 6px; z-index: 1; width: 64px; margin-left: -50px; }
+.cr-pbad { position: absolute; top: -3px; z-index: 1; width: 5px; height: 24px; margin-left: -3px; background: #e5483b; animation: cr-pop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1); }
 @keyframes cr-pop { from { transform: scale(0); } }
 
 /* notices + list */
@@ -129,7 +127,7 @@ textarea.cr-in { height: auto; padding: 8px 12px; }
   .cr-line { grid-template-columns: 80px 88px minmax(0, 1fr); height: 60px; }
   .cr-rail { height: 60px; }
   .cr-name { font-size: 12.5px; }
-  .cr-bed { left: -88px; }
+  .cr-bed, .cr-rail::after { left: -88px; }
   .cr-prog { padding: 10px 16px 16px; }
   .cr-pct { font-size: 28px; }
   .cr-row { grid-template-columns: minmax(0, 1fr) 160px; gap: 8px 12px; }

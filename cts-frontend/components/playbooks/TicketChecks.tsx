@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { jiraBrowseUrl } from '@/components/dashboard/utils'
 import Spinner from '@/components/ui/Spinner'
@@ -97,7 +98,7 @@ export default function TicketChecks({ canEdit, onChanged }: { canEdit: boolean;
       </div>
 
       <div className="overflow-x-auto p-4 pt-2">
-        {checks === null ? <div className="h-16 animate-pulse rounded bg-sunken" />
+        {checks === null ? <Belt />
           : shown.length === 0 ? (
             checks.length ? <p className="py-3 text-[13px] text-muted">ไม่มี ticket ในกลุ่มนี้ <button onClick={() => setFilter('all')} className="link">ดูทั้งหมด</button></p>
               : (

@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { Bike, Pin } from '@/components/ui/Vehicles'
 import type { LmsBu } from '@/lib/api'
 import { lineColor, type Item, type Row } from './types'
 
-// The map: one line per BU, one station per course, one car per rider, all ending at VMP.
+// The map: one road per BU, one pin per course, one motorbike per rider, all ending at VMP.
 // Every position comes from the real state of the items; nothing here is on a timer.
 
-const ROW_H = 78
+const ROW_H = 90
 const CONN_W = 104
+const MID = 30 // centre of the road inside a row
 const MAX_QUEUE = 5 // cars drawn at the start of a line; the rest are counted
 const spring = { type: 'spring', stiffness: 210, damping: 26 } as const
 
@@ -29,8 +31,8 @@ export default function TrackMap({ bus, rows, items, halted, finished }: { bus: 
   const byRow = new Map<number, Item[]>()
   for (const i of items) byRow.set(i.rowId, [...(byRow.get(i.rowId) ?? []), i])
   const H = bus.length * ROW_H
-  const mid = 28 + Math.floor((bus.length - 1) / 2) * ROW_H
-  const path = (i: number) => { const y = 28 + i * ROW_H; return y === mid ? `M0 ${y}H${CONN_W}` : `M0 ${y}C62 ${y} 40 ${mid} ${CONN_W} ${mid}` }
+  const mid = MID + Math.floor((bus.length - 1) / 2) * ROW_H
+  const path = (i: number) => { const y = MID + i * ROW_H; return y === mid ? `M0 ${y}H${CONN_W}` : `M0 ${y}C62 ${y} 40 ${mid} ${CONN_W} ${mid}` }
 
   // a light runs down the connector each time a rider finishes the line
   const arrived = [...byRow].filter(([, l]) => l.every(i => i.state === 'ok')).map(([id, l]) => ({ id, line: bus.findIndex(b => b.bu === l[0].bu) }))
@@ -67,7 +69,7 @@ export default function TrackMap({ bus, rows, items, halted, finished }: { bus: 
             far = Math.max(far, x)
             const q = at ? 0 : queue++
             if (!at && q >= MAX_QUEUE) return []
-            return [{ id: r.id, ref: r.refId, x, dx: at ? 0 : -14 - q * 15, q, fill: wrong ? (wrong.state === 'fail' ? 'var(--danger)' : 'var(--attention)') : color, tag: !!now || !!wrong, now: !!now }]
+            return [{ id: r.id, ref: r.refId, x, dx: at ? 0 : -18 - q * 14, q, fill: wrong ? (wrong.state === 'fail' ? 'var(--danger)' : 'var(--attention)') : color, tag: !!now || !!wrong, now: !!now }]
           })
           return (
             <div key={b.bu} className={`cr-line${items.length && !mine.length ? ' off' : ''}`}>
@@ -83,7 +85,8 @@ export default function TrackMap({ bus, rows, items, halted, finished }: { bus: 
                   const got = items.filter(i => i.bu === b.bu && i.course.id === c.id && i.course.code === c.code && i.state === 'ok').length
                   return (
                     <div key={`${c.id}-${c.code}`}>
-                      <motion.div className="cr-stop" style={{ left: `${stopX(n, k)}%`, borderColor: got ? color : undefined, background: got ? 'var(--cr-stop-on)' : undefined }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.35 + li * 0.07 + k * 0.12 }}>
+                      <motion.div className="cr-stop" style={{ left: `${stopX(n, k)}%`, color: got ? color : undefined }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.35 + li * 0.07 + k * 0.12 }}>
+                        <Pin />
                         {got > 0 && <span key={got} className="cr-ring" style={{ borderColor: color }} />}
                       </motion.div>
                       <div className="cr-sname" style={{ left: `${stopX(n, k)}%` }}>{c.title}</div>
@@ -97,7 +100,7 @@ export default function TrackMap({ bus, rows, items, halted, finished }: { bus: 
                       animate={{ y: 0, opacity: 1, left: `${c.x}%`, x: c.dx }}
                       exit={{ left: '100%', opacity: 0, transition: { duration: 0.45, ease: [0.4, 0, 0.3, 1], opacity: { delay: 0.35, duration: 0.1 } } }}
                       transition={{ left: spring, x: spring, y: { type: 'spring', stiffness: 260, damping: 17, delay: li * 0.05 + c.q * 0.06 }, opacity: { duration: 0.2, delay: li * 0.05 + c.q * 0.06 } }}>
-                      <i style={{ background: c.fill }} />
+                      <Bike idle={!c.now} style={{ ['--v-box' as string]: c.fill, ['--v-jac' as string]: c.fill }} />
                       {c.tag && <b className="cr-d">{c.ref}</b>}
                     </motion.div>
                   ))}
@@ -110,7 +113,7 @@ export default function TrackMap({ bus, rows, items, halted, finished }: { bus: 
       <svg className="cr-conn" viewBox={`0 0 ${CONN_W} ${H}`} style={{ height: H }} aria-hidden>
         {bus.map((b, i) => {
           const lit = arrived.some(a => a.line === i)
-          return <motion.path key={b.bu} d={path(i)} fill="none" strokeWidth={6} style={{ stroke: lit ? lineColor(i) : 'var(--cr-bed)', transition: 'stroke .5s' }} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, delay: 0.6 + i * 0.05 }} />
+          return <motion.path key={b.bu} d={path(i)} fill="none" strokeWidth={16} style={{ stroke: lit ? lineColor(i) : 'var(--road)', transition: 'stroke .5s' }} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, delay: 0.6 + i * 0.05 }} />
         })}
         {dots.map(d => <circle key={d.id} r={9} className="cr-fly" style={{ fill: lineColor(d.line), offsetPath: `path('${path(d.line)}')` }} onAnimationEnd={() => setDots(x => x.filter(y => y.id !== d.id))} />)}
       </svg>

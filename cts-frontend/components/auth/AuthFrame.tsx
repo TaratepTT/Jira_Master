@@ -2,9 +2,10 @@
 
 import type { ReactNode } from 'react'
 import BrandMark from '@/components/layout/BrandMark'
+import { Pin, TruckTop } from '@/components/ui/Vehicles'
 import ThemeToggle from '@/components/theme/ThemeToggle'
 
-// Sign-in and sign-up: the line map on one side, the form on the other (above it on a phone).
+// Sign-in and sign-up: the delivery routes on one side, the form on the other (above it on a phone).
 const Y = [90, 200, 310, 420, 530, 640, 750]
 const path = (i: number) => `M-40 ${Y[i]}H${150 + (i % 3) * 60}C${430} ${Y[i]} 420 420 640 ${420 + (i - 3) * 13}H860`
 
@@ -12,8 +13,9 @@ function RailArt() {
   return (
     <svg className="rail-art" viewBox="0 0 800 840" preserveAspectRatio="xMidYMid slice" aria-hidden>
       {Y.map((_, i) => <path key={i} d={path(i)} pathLength={1} style={{ stroke: `var(--cr-l${i})`, ['--i' as string]: i }} />)}
-      {Y.map((y, i) => <circle key={i} className="st" cx={60 + (i % 3) * 50} cy={y} r={13} style={{ stroke: `var(--cr-l${i})`, ['--i' as string]: i }} />)}
-      {Y.map((_, i) => <circle key={i} className="dot" r={12} style={{ fill: 'var(--ink)', offsetPath: `path('${path(i)}')`, ['--i' as string]: i }} />)}
+      {Y.map((_, i) => <path key={i} d={path(i)} className="lane" />)}
+      {Y.map((y, i) => <g key={i} transform={`translate(${44 + (i % 3) * 50} ${y - 50})`}><g className="st" style={{ color: `var(--cr-l${i})`, ['--i' as string]: i }}><Pin style={{ width: 34, height: 45 }} /></g></g>)}
+      {Y.map((_, i) => <g key={i} className="dot" style={{ offsetPath: `path('${path(i)}')`, ['--i' as string]: i }}><g transform="rotate(-90) scale(1.15) translate(-11 -17)"><TruckTop /></g></g>)}
       <rect x={636} y={352} width={34} height={136} rx={17} style={{ fill: 'var(--cr-map)', stroke: 'var(--ink)', strokeWidth: 9 }} />
     </svg>
   )

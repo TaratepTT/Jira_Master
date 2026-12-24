@@ -1,5 +1,6 @@
 'use client'
 
+import { RoadScene } from '@/components/ui/Loading'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -446,27 +447,7 @@ export default function DashboardPage() {
   if (!data) return (
     <div className="min-h-screen bg-paper">
       <AppNav />
-      {/* same shapes as the page, so nothing jumps when the data arrives */}
-      <div className="mx-auto max-w-[1240px] animate-pulse space-y-10 px-4 py-8 sm:px-8 lg:py-10" aria-busy="true" aria-label="กำลังโหลด report">
-        <div>
-          <div className="mb-3 h-4 w-20 rounded bg-sunken" />
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2"><div className="h-8 w-72 rounded bg-sunken" /><div className="h-4 w-96 max-w-full rounded bg-sunken" /></div>
-            <div className="flex gap-2">{[96, 150, 120, 120].map(w => <div key={w} className="h-8 rounded-md bg-sunken" style={{ width: w }} />)}</div>
-          </div>
-        </div>
-        <div>
-          <div className="h-9 w-[30rem] max-w-full rounded bg-sunken" />
-          <div className="mt-3 h-4 w-[38rem] max-w-full rounded bg-sunken" />
-          <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-3 lg:grid-cols-6">
-            {[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="space-y-2 border-line px-4 py-3.5 [&:not(:first-child)]:border-l"><div className="h-3 w-16 rounded bg-sunken" /><div className="h-6 w-10 rounded bg-sunken" /></div>)}
-          </div>
-        </div>
-        <div className="flex gap-6 border-b border-line pb-3">{[56, 48, 110, 56].map(w => <div key={w} className="h-4 rounded bg-sunken" style={{ width: w }} />)}</div>
-        <div className="panel grid gap-x-10 gap-y-7 p-6 md:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="space-y-2.5"><div className="h-4 w-28 rounded bg-sunken" />{[0, 1, 2].map(j => <div key={j} className="h-3 rounded bg-sunken" />)}</div>)}
-        </div>
-      </div>
+      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:py-16"><RoadScene label="กำลังขนข้อมูล report มาให้" /></div>
     </div>
   )
 
@@ -519,10 +500,11 @@ export default function DashboardPage() {
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
+                  aria-busy={refreshing}
                   title="ดึงสถานะ ผู้รับผิดชอบ และวันที่ resolve ล่าสุดจาก Jira มาใส่ report นี้"
                   className="btn-primary"
                 >
-                  <svg className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <svg className={`h-3.5 w-3.5 ${refreshing ? 'hidden' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                   </svg>
                   {refreshing ? 'กำลังรีเฟรช...' : 'รีเฟรชจาก Jira'}

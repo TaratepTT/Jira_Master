@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -184,7 +185,7 @@ function CompareInner() {
       <PageHeader title="เปรียบเทียบ report" description="ดูว่าระหว่างสอง report อะไรเปลี่ยนไปบ้าง เช่น สัปดาห์นี้เทียบสัปดาห์ก่อน" />
       <div className="space-y-6">
         {reports === null ? (
-          <div className="h-32 animate-pulse rounded-lg bg-sunken" />
+          <Belt />
         ) : reports.length < 2 ? (
           <div className="rounded-lg border border-dashed border-line-strong py-16 text-center">
             <p className="text-muted">ต้องมี report อย่างน้อย 2 รายการจึงจะเปรียบเทียบได้</p>
@@ -224,7 +225,7 @@ function CompareInner() {
               </div>
             )}
 
-            {loading && <div className="h-40 animate-pulse rounded-lg bg-sunken" />}
+            {loading && <Belt label="กำลังเปรียบเทียบ" />}
 
             {!loading && !error && !data && (!baseId || !currentId) && (
               <p className="rounded-lg border border-dashed border-line-strong py-10 text-center text-sm text-faint">

@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getReports, deleteReport } from '@/lib/api'
@@ -114,9 +115,7 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <div className="panel divide-y divide-line">
-            {[1, 2, 3, 4].map(i => <div key={i} className="animate-pulse px-4 py-3.5"><div className="h-4 w-1/3 rounded bg-sunken" /></div>)}
-          </div>
+          <div className="panel p-5"><Belt label="กำลังโหลดรายการ report" /></div>
         ) : !filtered.length ? (
           <div className="panel px-6 py-14 text-center">
             <p className="text-[14.5px] font-medium text-ink">{search ? 'ไม่มี report ที่ชื่อตรงกับคำค้นนี้' : 'ยังไม่มี report'}</p>

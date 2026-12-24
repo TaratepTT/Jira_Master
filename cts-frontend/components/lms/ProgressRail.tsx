@@ -2,6 +2,7 @@
 
 import { motion, useSpring, useTransform } from 'motion/react'
 import { useEffect } from 'react'
+import { Bike } from '@/components/ui/Vehicles'
 import type { Item } from './types'
 
 export type RailMode = 'run' | 'stop' | 'pause' | 'end' | 'mixed'
@@ -39,7 +40,7 @@ export default function ProgressRail({ items, mode, etaSec, onStop }: { items: I
       <div className="cr-pline" role="progressbar" aria-label="ส่งแล้ว" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <motion.div className="cr-pfill" style={{ width }} />
         {items.map((i, k) => (i.state === 'fail' || i.state === 'unknown' ? <span key={i.id} className="cr-pbad" style={{ left: `${((k + 0.6) / total) * 100}%` }} /> : null))}
-        <motion.div className="cr-pcar" style={{ left: width }} aria-hidden />
+        <motion.div className="cr-pcar" style={{ left: width }} aria-hidden><Bike idle={mode !== 'run'} /></motion.div>
       </div>
     </motion.section>
   )

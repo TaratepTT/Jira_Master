@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/components/auth/AuthContext'
@@ -130,7 +131,7 @@ export default function AdminAuditPage() {
             )}
 
             {loading ? (
-              <div className="space-y-2">{[1, 2, 3, 4].map(i => <div key={i} className="h-14 animate-pulse rounded-lg bg-sunken" />)}</div>
+              <Belt />
             ) : data && data.items.length === 0 ? (
               <div className="rounded-lg border border-dashed border-line-strong py-16 text-center">
                 <p className="text-muted">ยังไม่มีรายการ</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AppShell, { PageHeader } from '@/components/layout/AppShell'
@@ -435,7 +436,7 @@ function PlaybooksInner() {
 
       <div className="panel mb-6 overflow-x-auto">
         {!data ? (
-          <div className="m-4 h-24 animate-pulse rounded bg-sunken" />
+          <Belt className="m-4" />
         ) : data.playbooks.length === 0 ? (
           <EmptyState
             title="ยังไม่มีคู่มือที่เขียนไว้"

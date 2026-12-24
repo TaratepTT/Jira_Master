@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import BrandMark from './BrandMark'
+import { TruckTop } from '@/components/ui/Vehicles'
 import CommandPalette, { useCommandPaletteShortcut } from './CommandPalette'
 import ShortcutsHelp from './ShortcutsHelp'
 import { useAuth } from '@/components/auth/AuthContext'
@@ -61,15 +62,17 @@ function useWatchPulse(enabled: boolean) {
 
 const timeTh = (iso: string) => new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
 
-// ── The menu as one line: a car waits at the current page and rides to the next one ──
+// ── The menu as one road: a truck waits at the current page and drives to the next one, facing the way it goes ──
 let lastStop: number | null = null // remembered between pages, because each page mounts its own menu
 function LineMenu({ groups, pathname }: { groups: Array<{ label: string; items: NavItem[] }>; pathname: string }) {
   const here = useRef<HTMLAnchorElement>(null)
   const [at, setAt] = useState<number | null>(lastStop)
+  const [up, setUp] = useState(false)
   const seen = groups.flatMap(g => g.items.filter(i => i.show)).length // roles arrive late and move the stops
   useEffect(() => {
     const a = here.current
-    const y = a && a.offsetHeight ? a.offsetTop + a.offsetHeight / 2 - 15 : null
+    const y = a && a.offsetHeight ? a.offsetTop + a.offsetHeight / 2 - 17 : null
+    setUp(y !== null && lastStop !== null && y < lastStop)
     const f = requestAnimationFrame(() => setAt(y))
     if (y !== null) lastStop = y
     return () => cancelAnimationFrame(f)
@@ -81,7 +84,7 @@ function LineMenu({ groups, pathname }: { groups: Array<{ label: string; items: 
         if (!items.length) return null
         return (
           <div key={g.label} className="mb-3">
-            <p className="pb-0.5 pl-10 text-[12px] text-faint">{g.label}</p>
+            <p className="pb-0.5 pl-11 text-[12px] text-faint">{g.label}</p>
             <ul>
               {items.map(i => {
                 const active = i.match(pathname)
@@ -91,7 +94,7 @@ function LineMenu({ groups, pathname }: { groups: Array<{ label: string; items: 
           </div>
         )
       })}
-      {at !== null && <span className="nav-car" style={{ transform: `translateY(${at}px)` }} aria-hidden />}
+      {at !== null && <svg className="nav-truck" viewBox="0 0 22 34" style={{ transform: `translateY(${at}px)` }} aria-hidden><g transform={up ? 'rotate(180 11 17)' : undefined}><TruckTop /></g></svg>}
     </div>
   )
 }

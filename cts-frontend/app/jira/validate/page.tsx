@@ -1,5 +1,6 @@
 'use client'
 
+import { RoadScene } from '@/components/ui/Loading'
 import { Fragment, Suspense, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -313,13 +314,7 @@ function ValidateScreenInner() {
     return (
       <div className="min-h-screen bg-paper">
         <AppNav />
-        <div className="flex flex-col items-center justify-center gap-3 py-32 text-center">
-          <svg className="mx-auto h-6 w-6 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          <p className="text-[14px] text-muted">กำลังดึง ticket จาก Jira มาให้ตรวจ</p>
-        </div>
+        <div className="mx-auto max-w-[1000px] px-4 py-12 sm:px-8"><RoadScene label="กำลังดึง ticket จาก Jira มาให้ตรวจ" /></div>
       </div>
     )
   }
@@ -597,14 +592,7 @@ function ValidateScreenInner() {
 
 export default function ValidateScreen() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-paper flex items-center justify-center">
-        <svg className="h-8 w-8 animate-spin text-accent" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-      </div>
-    }>
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
       <ValidateScreenInner />
     </Suspense>
   )

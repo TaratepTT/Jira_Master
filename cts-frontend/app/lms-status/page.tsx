@@ -226,8 +226,8 @@ export default function LmsStatusPage() {
   const dead = !!sent && !running && left > 0 && (pause === 'token' || !tokenOk)
   const blocked = running ? 'กำลังส่ง' : finished ? 'ส่งครบแล้ว' : !rows.length ? 'ยังไม่มีรายชื่อ' : need.length ? 'เลือก BU ให้ครบก่อน' : !left ? 'ไม่มีรายการให้ส่ง'
     : !hasToken ? 'วาง token ก่อน' : !tokenOk || pause === 'token' ? 'ต้องใช้ token ใหม่' : !when ? 'เลือกวันเวลาก่อน' : ''
-  const headline = running ? 'กำลังเดินรถ' : finished ? (bad ? `เดินรถครบแล้ว ไม่สำเร็จ ${bad} รายการ` : 'ถึง VMP ครบทุกคน') : !rows.length ? 'วางไฟล์เพื่อจัดรถเข้าสาย' : sent ? (dead ? 'หยุดที่สัญญาณแดง' : 'หยุดรถไว้') : need.length ? `มี ${need.length} คนยังไม่มีสาย` : 'พร้อมออกรถ'
-  const sub = running ? 'อย่าปิดหรือเปลี่ยนหน้านี้' : finished ? (bad ? 'กด "ส่งใหม่" ในรายชื่อเฉพาะคนที่ไม่สำเร็จ' : 'บันทึกในประวัติการใช้งานทุกรายการแล้ว') : !rows.length ? 'แต่ละสายคือ BU แต่ละสถานีคือหลักสูตรที่จะส่ง' : sent ? `เหลือ ${left} รายการ` : 'กดแล้วส่งทันที VMP จะขึ้นว่าผ่าน และยกเลิกจาก CTS ไม่ได้'
+  const headline = running ? 'กำลังวิ่งส่ง' : finished ? (bad ? `วิ่งครบแล้ว ไม่สำเร็จ ${bad} รายการ` : 'ถึง VMP ครบทุกคน') : !rows.length ? 'วางไฟล์เพื่อจัดไรเดอร์เข้าเส้นทาง' : sent ? (dead ? 'หยุดที่สัญญาณแดง' : 'หยุดรถไว้') : need.length ? `มี ${need.length} คนยังไม่มีเส้นทาง` : 'พร้อมออกรถ'
+  const sub = running ? 'อย่าปิดหรือเปลี่ยนหน้านี้' : finished ? (bad ? 'กด "ส่งใหม่" ในรายชื่อเฉพาะคนที่ไม่สำเร็จ' : 'บันทึกในประวัติการใช้งานทุกรายการแล้ว') : !rows.length ? 'แต่ละถนนคือ BU แต่ละหมุดคือหลักสูตรที่จะส่ง' : sent ? `เหลือ ${left} รายการ` : 'กดแล้วส่งทันที VMP จะขึ้นว่าผ่าน และยกเลิกจาก CTS ไม่ได้'
   const mode: RailMode = running ? 'run' : finished ? (bad ? 'mixed' : 'end') : dead || pause === 'fails' ? 'stop' : 'pause'
 
   if (!isChecking && !isAdmin) return (

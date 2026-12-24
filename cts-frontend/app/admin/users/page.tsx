@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/components/auth/AuthContext'
@@ -129,7 +130,7 @@ export default function AdminUsersPage() {
             )}
 
             {loading ? (
-              <div className="space-y-2">{[1, 2, 3].map(i => <div key={i} className="h-16 animate-pulse rounded-lg bg-sunken" />)}</div>
+              <Belt />
             ) : (
               <div className="rounded-lg border border-line bg-surface overflow-x-auto">
                 <table className="w-full text-sm min-w-[760px]">

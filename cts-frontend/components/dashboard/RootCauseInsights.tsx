@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthContext'
 import ExpandableKeys from '@/components/dashboard/ExpandableKeys'
@@ -82,7 +83,7 @@ export default function RootCauseInsights({ reportId }: { reportId: string }) {
       </div>
 
       {loading ? (
-        <div className="h-16 animate-pulse rounded-lg bg-sunken" />
+        <Belt />
       ) : (
         <div className="space-y-4">
           {/* Confirm-before-sending panel */}

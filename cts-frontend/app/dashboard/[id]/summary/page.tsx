@@ -1,6 +1,6 @@
 'use client'
 
-import Spinner from '@/components/ui/Spinner'
+import { RoadScene } from '@/components/ui/Loading'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -92,7 +92,7 @@ export default function ReportSummaryPage() {
   }, [data, asOf])
 
   if (error) return <div className="min-h-screen bg-white flex items-center justify-center text-red-600">{error}</div>
-  if (!data || !stats) return <div className="min-h-screen bg-white flex items-center justify-center gap-2 text-slate-400"><Spinner />กำลังโหลด...</div>
+  if (!data || !stats) return <div className="min-h-screen bg-paper px-4 py-16"><div className="mx-auto max-w-[900px]"><RoadScene label="กำลังเตรียมหน้าสรุป" /></div></div>
 
   const kpi = (kid: CompareKpi['id']) => cmp?.kpis.find(k => k.id === kid)
   const total = data.totalTickets

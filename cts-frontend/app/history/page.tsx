@@ -1,5 +1,6 @@
 'use client'
 
+import { Belt } from '@/components/ui/Loading'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getReports, deleteReport } from '@/lib/api'
@@ -36,7 +37,7 @@ export default function HistoryPage() {
       <PageHeader title="ประวัติ report" description="report ทั้งหมดที่เคยสร้าง" />
       <div className="space-y-6">
         {loading ? (
-          <div className="space-y-2">{[1,2,3,4,5].map(i => <div key={i} className="h-16 rounded-lg bg-sunken animate-pulse"/>)}</div>
+          <Belt />
         ) : !reports.length ? (
           <div className="text-center py-16">
             <p className="text-faint mb-4">ยังไม่มี report</p>
