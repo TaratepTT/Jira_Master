@@ -20,6 +20,8 @@
   --road: #35555c; --lane: #e9f1ee; --sky: #cfe0dc; --far: #b4cbc7; --near: #93b1ad;
   --v-body: #ffffff; --v-line: #0b2a32; --v-tyre: #10242a; --v-jac: #0b5e6b; --v-box: #ffc247; --v-beam: 0;
   --truck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'%3E%3Crect x='2' y='4' width='74' height='42' rx='3' fill='%23fff' stroke='%230b2a32' stroke-width='5'/%3E%3Cpath d='M2 33H76' stroke='%23ffc247' stroke-width='9'/%3E%3Cpath d='M78 16h20l18 18v12H78z' fill='%23ffc247' stroke='%230b2a32' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='48' r='10' fill='%230b2a32' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='96' cy='48' r='10' fill='%230b2a32' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");
+  /* chart categories: fixed order, checked for colour-blind readers on this surface */
+  --cat-0: #007ba8; --cat-1: #c96a0a; --cat-2: #7540c8; --cat-3: #1b8a5c; --cat-4: #4a6fd8; --cat-5: #c23a8f; --cat-rest: #8ea7a5;
   --chart-a: #00728f; --chart-b: #d27a12;
   --shadow-pop: 0 0 0 1px rgba(11, 42, 50, 0.08), 0 18px 40px -12px rgba(11, 42, 50, 0.35);
   color-scheme: light;
@@ -34,6 +36,7 @@
   --cr-l0: #ff9f4a; --cr-l1: #5fd0f0; --cr-l2: #93b6ff; --cr-l3: #f08fd6; --cr-l4: #c7a6ff; --cr-l5: #e2bd8c; --cr-l6: #f2e27a;
   --road: #061a20; --lane: #5d8088; --sky: #0f333b; --far: #17444d; --near: #22585f;
   --v-body: #eef5f0; --v-line: #eef5f0; --v-tyre: #02090b; --v-jac: #5fd0f0; --v-beam: 0.28;
+  --cat-0: #2fa3c9; --cat-1: #e08326; --cat-2: #9a78e8; --cat-3: #35a873; --cat-4: #6f92f0; --cat-5: #d965ae; --cat-rest: #6d8f94;
   --chart-a: #5fd0f0; --chart-b: #ff9f4a;
   --shadow-pop: 0 0 0 1px #2a5b64, 0 22px 48px -10px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
@@ -162,6 +165,10 @@
   @keyframes cts-barx { from { transform: scaleX(0); } }
   .col-grow { transform-box: fill-box; transform-origin: 50% 100%; animation: cts-coly 0.65s cubic-bezier(0.25, 1.2, 0.4, 1) backwards; }
   @keyframes cts-coly { from { transform: scaleY(0); } }
+
+  /* donut: each slice is drawn round from its own start */
+  .donut-slice { animation: donut-in 0.8s cubic-bezier(0.25, 0.9, 0.3, 1) backwards; transition: stroke-width 0.2s, opacity 0.2s; }
+  @keyframes donut-in { from { stroke-dasharray: 0 var(--len); } }
 
   /* rolling number */
   .roll { display: inline-flex; line-height: 1.2; font-family: var(--font-display), sans-serif; font-variant-numeric: tabular-nums; }

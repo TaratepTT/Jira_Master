@@ -19,6 +19,8 @@ const STAGES: Stage[] = [
   { id: 'open', label: 'รับเรื่อง', color: 'var(--muted)', is: has('open', 'new', 'to do', 'todo', 'backlog', 'created') },
   { id: 'work', label: 'กำลังทำ', color: 'var(--cr-l4)', is: () => true },
 ]
+/** The same colour a status has on the road, for other charts */
+export const stageColor = (status: string) => { const s = status.toLowerCase(); return GONE(s) ? 'var(--cat-rest)' : (STAGES.find(x => x.is(s)) as Stage).color }
 const ORDER = ['open', 'work', 'wait', 'l2', 'l3', 'closing', 'closed']
 
 export default function TicketLine({ tickets, onPick }: { tickets: TicketDetail[]; onPick: (statuses: string[]) => void }) {

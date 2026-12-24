@@ -21,8 +21,9 @@ import FlowPanel from '@/components/dashboard/FlowPanel'
 import EscalationPanel from '@/components/dashboard/EscalationPanel'
 import SlaPanel from '@/components/dashboard/SlaPanel'
 import Roll from '@/components/ui/Roll'
-import TicketLine from '@/components/dashboard/TicketLine'
-import BreakdownList from '@/components/dashboard/BreakdownList'
+import TicketLine, { stageColor } from '@/components/dashboard/TicketLine'
+import DonutCard from '@/components/dashboard/DonutCard'
+import RankBars from '@/components/dashboard/RankBars'
 import MultiSelectFilter from '@/components/dashboard/MultiSelectFilter'
 import SortableHeader from '@/components/dashboard/SortableHeader'
 import FilteredInsights from '@/components/dashboard/FilteredInsights'
@@ -663,19 +664,22 @@ export default function DashboardPage() {
         <section aria-labelledby="breakdown-title">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="breakdown-title" className="section-title">แยกตามหมวด</h2>
-            <p className="section-note">คลิกรายการเพื่อกรองตาราง ticket ด้านล่าง</p>
+            <p className="section-note">ชี้ที่กราฟเพื่อดูตัวเลข คลิกเพื่อกรองตาราง ticket</p>
           </div>
-          <div className="panel panel-pad grid gap-x-10 gap-y-7 md:grid-cols-2 lg:grid-cols-3">
-            <BreakdownList title="Status" rows={statusOptions.map(o => [o.value, o.count])} total={totalTickets}
-              active={statusFilter} onPick={v => pickAndShow({ status: toggleIn(statusFilter, v) })} />
-            <BreakdownList title="Business Unit" rows={buOptions.map(o => [o.value, o.count])} total={totalTickets}
-              active={buFilter} onPick={v => pickAndShow({ bu: toggleIn(buFilter, v) })} />
-            <BreakdownList title="Type of Issue" rows={categoryOptions.map(o => [o.value, o.count])} total={totalTickets}
+          {/* few values: share of the whole. many values: ranking. */}
+          <div className="panel panel-pad grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-10 gap-y-9">
+            <DonutCard title="Type of Issue" rows={categoryOptions.map(o => [o.value, o.count])} total={totalTickets}
               active={categoryFilter} onPick={v => pickAndShow({ category: toggleIn(categoryFilter, v) })} />
-            <BreakdownList title="ระบบ" rows={systemOptions.map(o => [o.value, o.count])} total={totalTickets}
+            <DonutCard title="ระบบ" rows={systemOptions.map(o => [o.value, o.count])} total={totalTickets}
               active={systemFilter} onPick={v => pickAndShow({ system: toggleIn(systemFilter, v) })} />
-            <BreakdownList title="ผู้รับผิดชอบ" rows={ag.topAssignees.map(a => [a.name, a.count])} total={totalTickets} emptyText="ไม่มีข้อมูล assignee" />
-            <BreakdownList title="Priority" rows={Object.entries(ag.priorityCount).sort((a, b) => b[1] - a[1])} total={totalTickets} emptyText="ไม่มีข้อมูล priority" />
+            <DonutCard title="Status" rows={statusOptions.map(o => [o.value, o.count])} total={totalTickets} colorOf={stageColor}
+              active={statusFilter} onPick={v => pickAndShow({ status: toggleIn(statusFilter, v) })} />
+            <DonutCard title="Priority" rows={Object.entries(ag.priorityCount).sort((a, b) => b[1] - a[1])} total={totalTickets} emptyText="ไม่มีข้อมูล priority" />
+          </div>
+          <div className="panel panel-pad mt-[3px] grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <RankBars title="Business Unit" rows={buOptions.map(o => [o.value, o.count])} total={totalTickets}
+              active={buFilter} onPick={v => pickAndShow({ bu: toggleIn(buFilter, v) })} />
+            <RankBars title="ผู้รับผิดชอบ" rows={ag.topAssignees.map(a => [a.name, a.count])} total={totalTickets} emptyText="ไม่มีข้อมูล assignee" />
           </div>
         </section>
 
