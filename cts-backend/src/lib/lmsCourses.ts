@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 
@@ -80,7 +81,26 @@ export function parseRiders(buffer: Buffer, filename: string): ImportRow[] {
   return rows
 }
 
-/** Example .xlsx: sheet 1 to fill in, sheet 2 lists the BU names. */
+// xlsx is CommonJS, and `import * as` does not expose its zip helper
+const { CFB } = createRequire(import.meta.url)('xlsx') as typeof XLSX
+const BU_SHEET = 'BU ที่ใช้ได้'
+
+// SheetJS cannot write drop-down lists, so the rule is added to sheet 1 of the finished file (an .xlsx is a zip of XML).
+function withBuDropdown(file: Buffer): Buffer {
+  const zip = CFB.read(file, { type: 'buffer' })
+  const sheet = CFB.find(zip, '/xl/worksheets/sheet1.xml')
+  if (!sheet) throw new Error('template: sheet1.xml not found')
+  const xml = Buffer.from(sheet.content as Uint8Array).toString('utf8')
+  const rule = `<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorTitle="ไม่มี BU นี้" error="เลือก BU จากรายการในช่อง" sqref="B2:B${MAX_ROWS + 1}">`
+    + `<formula1>'${BU_SHEET}'!$A$2:$A$${BU_COURSES.length + 1}</formula1></dataValidation></dataValidations>`
+  const out = xml.replace('</sheetData>', `</sheetData>${rule}`) // the format wants it after the cells and before page settings
+  if (out === xml) throw new Error('template: sheetData not found')
+  const content = Buffer.from(out, 'utf8')
+  sheet.content = content; sheet.size = content.length
+  return Buffer.from(CFB.write(zip, { type: 'buffer', fileType: 'zip', compression: true }) as Uint8Array)
+}
+
+/** Example .xlsx: sheet 1 to fill in (BU is a drop-down), sheet 2 lists the BU names and feeds the drop-down. */
 export function templateFile(): Buffer {
   const wb = XLSX.utils.book_new()
   const riders = XLSX.utils.aoa_to_sheet([['ref_id', 'BU']])
@@ -91,6 +111,6 @@ export function templateFile(): Buffer {
   XLSX.utils.book_append_sheet(wb, riders, 'riders')
   const bus = XLSX.utils.aoa_to_sheet([['BU', 'หลักสูตรที่จะยิง'], ...BU_COURSES.map(b => [b.bu, b.courses.map(c => `${c.id} ${c.code}`).join(', ')])])
   bus['!cols'] = [{ wch: 18 }, { wch: 40 }]
-  XLSX.utils.book_append_sheet(wb, bus, 'BU ที่ใช้ได้')
-  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer
+  XLSX.utils.book_append_sheet(wb, bus, BU_SHEET)
+  return withBuDropdown(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer)
 }
